@@ -1,18 +1,20 @@
 .register-container {
     width: 100%;
     max-width: 400px;
+    min-height: 750px;
     background: #fff;
-    padding: 40px;
+    padding: 60px 40px 40px;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     text-align: center;
     margin-top: 100px;
+    position: relative;
 }
 
 .logo {
-    width: 200px;
-    margin-bottom: 20px;
-    margin-top: 20px;
+    width: 150px;
+    margin-bottom: 30px;
+    margin-top: 60px;
 }
 
 h2 {
@@ -122,4 +124,36 @@ input[type="password"] {
     margin-bottom: 20px;
     text-align: center;
     font-weight: bold;
+}
+
+.back-link {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    background-color: #f8f9fa;
+    padding: 8px 15px;
+    border-radius: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.back-link:hover {
+    background-color: #e9ecef;
+    transform: translateX(-3px);
+}
+
+.back-link a {
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.back-link a::before {
+    content: "←";
+    font-size: 18px;
+    line-height: 1;
 }

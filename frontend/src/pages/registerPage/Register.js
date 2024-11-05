@@ -102,6 +102,9 @@ function Register() {
                 <button type="button" className="google-button">Continue with Google</button>
                 <p className="login-prompt">Already have an account? <Link to="/login">Sign in</Link></p>
             </form>
+            <div className="back-link">
+                <Link to="/">Back to Home</Link>
+            </div>
         </div>
     );
 }

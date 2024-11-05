@@ -50,6 +50,9 @@ function Login() {
 
     return (
         <div className="login-container">
+            <div className="back-link">
+                <Link to="/">Back to Home</Link>
+            </div>
             <img src="/images/appLogo.png" alt="Genesis Watch Logo" className="logo" />
             <h2>Sign In</h2>
             {error && <div className="error-message">{error}</div>}
