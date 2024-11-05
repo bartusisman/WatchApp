@@ -4,8 +4,22 @@ A full-stack web application for selling and buying watches.
 
 ## 🚀 Tech Stack
 
-#To Clone the repository
+### To Clone the repository
 git clone https://github.com/orkunkinay/WatchApp
+
+### Frontend
+- React 18
+- Create React App
+- CSS3
+- Modern JavaScript (ES6+)
+
+### Frontend Setup
+
+Install dependencies:
+npm install
+
+Run the app:
+npm start
 
 ### Backend
 - FastAPI (Python web framework)
@@ -14,22 +28,17 @@ git clone https://github.com/orkunkinay/WatchApp
 - Google OAuth2
 - PostgreSQL
 
-### Frontend
-- React 18
-- Create React App
-- CSS3
-- Modern JavaScript (ES6+)
-
 ### Backend Setup
 
-1. Install dependencies:
+Install dependencies:
 pip install -r requirements.txt
 
-2. Set up environment variables:
+Set up environment variables:
 cp .env.example .env
 
-3. Run the server:
+Run the server:
 uvicorn app.main:app --reload
+
 
 ## 📚 API Endpoints
 
@@ -38,12 +47,5 @@ uvicorn app.main:app --reload
 - `GET /auth/google` - Initialize Google OAuth
 - `GET /auth/google/callback` - Google OAuth callback
 
-### Frontend Setup
-
-1. Install dependencies:
-npm install
-
-2. Run the app:
-npm start
  
 
