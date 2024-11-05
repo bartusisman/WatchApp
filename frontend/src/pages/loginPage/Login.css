@@ -6,6 +6,7 @@ body {
     margin: 0;
     font-family: Arial, sans-serif;
     background-color: #f8f9fa;
+    
 }
 
 .login-container {
@@ -16,11 +17,16 @@ body {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     text-align: center;
+    margin-top: 100px;
 }
 
 .logo {
-    width: 100px;
+    width: 200px;
     margin-bottom: 20px;
+    margin-top: 20px;
+    
+
+    
 }
 
 h2 {
@@ -48,18 +54,6 @@ input[type="password"] {
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 16px;
-}
-
-input[type="checkbox"] {
-    margin-right: 5px;
-}
-
-.remember-me {
-    display: flex;
-    align-items: center;
-    font-size: 14px;
-    color: #333;
-    margin-bottom: 20px;
 }
 
 .forgot-password {
