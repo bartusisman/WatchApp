@@ -1,4 +1,4 @@
-# WatchApp
+# Genesis Watch Website Project
 
 A full-stack web application for selling and buying watches.
 
