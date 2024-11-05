@@ -147,6 +147,7 @@ input[type="password"] {
     padding: 10px;
     margin-bottom: 20px;
     text-align: center;
+    font-weight: bold;
 }
 
 .success-message {
