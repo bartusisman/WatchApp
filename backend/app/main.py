@@ -1,20 +1,61 @@
 from fastapi import FastAPI, Depends, HTTPException, status
+from pydantic import BaseModel, EmailStr
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from app.auth.jwt_auth import create_access_token, verify_password, hash_password
 from app.auth.google_auth import get_google_oauth_url, get_google_user_info
 from app.core.database import get_db
 from app.models.user import AppUser
-from sqlalchemy.orm import Session
 
 app = FastAPI()
 
-@app.post("/register")
-def register_user(username: str, email: str, password: str, db: Session = Depends(get_db)):
-    hashed_password = hash_password(password)
-    user = AppUser(username=username, email=email, password=hashed_password)
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return {"username": user.username, "email": user.email}
+class UserCreate(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+
+@app.post("/register", status_code=status.HTTP_201_CREATED)
+def register_user(user: UserCreate, db: Session = Depends(get_db)):
+    try:
+        # Check if username or email already exists
+        if db.query(AppUser).filter(AppUser.username == user.username).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already registered"
+            )
+            
+        if db.query(AppUser).filter(AppUser.email == user.email).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already registered"
+            )
+
+        hashed_password = hash_password(user.password)
+        db_user = AppUser(
+            username=user.username,
+            email=user.email,
+            password=hashed_password
+        )
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        
+        # Create access token for immediate login
+        token = create_access_token(data={"sub": user.username})
+        return {
+            "access_token": token,
+            "token_type": "bearer",
+            "user": {
+                "username": db_user.username,
+                "email": db_user.email
+            }
+        }
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Registration failed"
+        )
 
 @app.post("/login")
 def login(username: str, password: str, db: Session = Depends(get_db)):
