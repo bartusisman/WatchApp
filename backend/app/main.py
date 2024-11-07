@@ -5,8 +5,11 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.auth.jwt_auth import create_access_token, verify_password, hash_password
 from app.auth.google_auth import get_google_oauth_url, get_google_user_info
-from app.core.database import get_db
+from app.core.database import init_db, get_db
 from app.models.user import AppUser
+
+# Initialize database
+init_db()
 
 app = FastAPI()
 
@@ -22,6 +25,10 @@ app.add_middleware(
 class UserCreate(BaseModel):
     username: str
     email: EmailStr
+    password: str
+
+class UserLogin(BaseModel):
+    username: str
     password: str
 
 @app.post("/register", status_code=status.HTTP_201_CREATED)
@@ -68,16 +75,37 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)):
         )
 
 @app.post("/login")
-def login(username: str, password: str, db: Session = Depends(get_db)):
-    user = db.query(AppUser).filter(AppUser.username == username).first()
-    if not user or not verify_password(password, user.password):
+def login(user: UserLogin, db: Session = Depends(get_db)):
+    # Try to find user by username first, then by email
+    db_user = (
+        db.query(AppUser)
+        .filter(
+            (AppUser.username == user.username) | (AppUser.email == user.username)
+        )
+        .first()
+    )
+    
+    if not db_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username or password",
+            detail="User not found"
         )
-    print("Success")
-    token = create_access_token(data={"sub": user.username})
-    return {"access_token": token, "token_type": "bearer"}
+    
+    if not verify_password(user.password, db_user.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password"
+        )
+    
+    token = create_access_token(data={"sub": db_user.username})
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "username": db_user.username,
+            "email": db_user.email
+        }
+    }
 
 @app.get("/auth/google")
 def google_login():
