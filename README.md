@@ -39,6 +39,11 @@ cp .env.example .env
 Run the server:
 uvicorn app.main:app --reload
 
+Run the server with Docker:
+docker-compose up --build
+
+down the server:
+docker-compose down
 
 ## 📚 API Endpoints
 
