@@ -20,7 +20,7 @@ function Register() {
             return;
         }
 
-        // Password strength validation (optional)
+        // Password strength validation
         if (password.length < 6) {
             setError('Password must be at least 6 characters long');
             return;
@@ -39,19 +39,17 @@ function Register() {
                 })
             });
 
-            const data = await response.json();
-
             if (!response.ok) {
+                const data = await response.json();
                 throw new Error(data.detail || 'Registration failed');
             }
 
-            // Store the token in localStorage
-            localStorage.setItem('token', data.access_token);
-            
-            // Redirect to login page after successful registration
+            // Navigate to login page
             navigate('/login');
+            
         } catch (err) {
-            setError(err.message);
+            console.error('Registration error:', err);
+            setError(err.message || 'Failed to connect to the server. Please try again.');
         }
     };
 
