@@ -5,8 +5,11 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.auth.jwt_auth import create_access_token, verify_password, hash_password
 from app.auth.google_auth import get_google_oauth_url, get_google_user_info
-from app.core.database import get_db
+from app.core.database import init_db, get_db
 from app.models.user import AppUser
+
+# Initialize database
+init_db()
 
 app = FastAPI()
 
