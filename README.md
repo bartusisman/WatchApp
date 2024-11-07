@@ -5,7 +5,7 @@ A full-stack web application for selling and buying watches.
 ## 🚀 Tech Stack
 
 ### To Clone the repository
-git clone https://github.com/orkunkinay/WatchApp
+git clone https://github.com/CS308-GENESIS/WatchApp
 
 ### Frontend
 - React 18
