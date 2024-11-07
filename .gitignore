@@ -37,3 +37,10 @@ docker-compose.override.yml
 # OS
 .DS_Store
 Thumbs.db
+
+# Python bytecode
+*.pyc
+*.pyo
+*.pyd
+*cpython-311.pyc
+backend/app/**/*.pyc
