@@ -14,6 +14,12 @@ function Login() {
         setError('');
         setSuccess('');
 
+        // Basic validation
+        if (!username || !password) {
+            setError('Please fill in all fields');
+            return;
+        }
+
         try {
             const response = await fetch('http://localhost:8000/login', {
                 method: 'POST',
@@ -29,22 +35,31 @@ function Login() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.detail || 'Login failed');
+                if (response.status === 401) {
+                    // Handle specific authentication errors
+                    setError(data.detail);
+                } else if (response.status === 422) {
+                    setError('Invalid input format');
+                } else {
+                    setError('An unexpected error occurred');
+                }
+                return;
             }
 
             // Store the token
             localStorage.setItem('token', data.access_token);
+            localStorage.setItem('user', JSON.stringify(data.user));
             
-            // Show success message
             setSuccess('Login successful! Redirecting...');
 
             // Redirect after a short delay
             setTimeout(() => {
-                navigate('/dashboard');  // or wherever you want to redirect
+                navigate('/dashboard');
             }, 1500);
 
         } catch (err) {
-            setError(err.message);
+            console.error('Login error:', err);
+            setError('Failed to connect to the server. Please try again.');
         }
     };
 
@@ -59,7 +74,7 @@ function Login() {
             {success && <div className="success-message">{success}</div>}
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                    <label>Email address or username</label>
+                    <label>Email or Username</label>
                     <input 
                         type="text" 
                         value={username} 

@@ -144,9 +144,8 @@ input[type="password"] {
     border: 1px solid #f5c6cb;
     border-radius: 4px;
     padding: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
     text-align: center;
-    font-weight: bold;
 }
 
 .success-message {
@@ -155,7 +154,7 @@ input[type="password"] {
     border: 1px solid #c3e6cb;
     border-radius: 4px;
     padding: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
     text-align: center;
 }
 
