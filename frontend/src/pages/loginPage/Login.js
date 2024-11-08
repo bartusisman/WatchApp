@@ -7,6 +7,7 @@ function Login() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -84,12 +85,21 @@ function Login() {
                 </div>
                 <div className="form-group">
                     <label>Password</label>
-                    <input 
-                        type="password" 
-                        value={password} 
-                        onChange={(e) => setPassword(e.target.value)} 
-                        required
-                    />
+                    <div className="password-input-container">
+                        <input 
+                            type={showPassword ? "text" : "password"}
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            required
+                        />
+                        <button 
+                            type="button" 
+                            className="show-password-button"
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            {showPassword ? "Hide" : "Show"}
+                        </button>
+                    </div>
                     <Link to="/forgot-password" className="forgot-password">Forgot your password?</Link>
                 </div>
                 <button type="submit" className="login-button">Sign In</button>
