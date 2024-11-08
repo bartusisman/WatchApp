@@ -8,8 +8,13 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 def init_db():
-    # Import models here to avoid circular imports
     from app.models.user import AppUser
+    from app.models.brand import Brand
+    from app.models.watch import Watch
+    from app.models.review import Review
+    from app.models.transaction import Transaction
+    from app.models.condition_type import ConditionType
+    from app.models.status_type import StatusType
     Base.metadata.create_all(bind=engine)
 
 def get_db():

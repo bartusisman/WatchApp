@@ -1,0 +1,56 @@
+from pydantic import BaseModel
+from decimal import Decimal
+from datetime import datetime
+from typing import Optional
+
+
+# Base model for Watch, used as a foundation for other models
+class WatchBase(BaseModel):
+    model: str
+    reference_number: str
+    case_material: str
+    dial_color: str
+    year: int
+    brand_id: int
+    condition_id: int
+    status_id: int
+    user_id: int
+    description: str
+    price: Decimal
+    stock: int
+    warranty_status: str
+    distributor: str
+    image_data: Optional[str]  # Can be None if not provided
+
+
+# Model used for creating a new Watch entry
+class WatchCreate(WatchBase):
+    pass  # Inherits all fields from WatchBase; no extra fields needed
+
+
+# Model used for updating an existing Watch entry; all fields are optional
+class WatchUpdate(BaseModel):
+    model: Optional[str] = None
+    reference_number: Optional[str] = None
+    case_material: Optional[str] = None
+    dial_color: Optional[str] = None
+    year: Optional[int] = None
+    brand_id: Optional[int] = None
+    condition_id: Optional[int] = None
+    status_id: Optional[int] = None
+    description: Optional[str] = None
+    price: Optional[Decimal] = None
+    stock: Optional[int] = None
+    warranty_status: Optional[str] = None
+    distributor: Optional[str] = None
+    image_data: Optional[str] = None
+
+
+# Model for the response of a Watch entry, includes additional fields like watch_id, created_at, and updated_at
+class WatchResponse(WatchBase):
+    watch_id: int
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes=True  # Enables compatibility with SQLAlchemy ORM models
