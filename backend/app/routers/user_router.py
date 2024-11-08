@@ -11,25 +11,42 @@ logger = logging.getLogger("user_router")
 
 @router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)  # Signup
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    try:
-        if db.query(AppUser).filter(AppUser.username == user.username).first():
-            logger.warning("Registration failed: Username %s already registered", user.username)
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username already registered")
-        
-        if db.query(AppUser).filter(AppUser.email == user.email).first():
-            logger.warning("Registration failed: Email %s already registered", user.email)
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
+    # Check for existing username
+    if db.query(AppUser).filter(AppUser.username == user.username).first():
+        logger.warning("Registration failed: Username %s already registered", user.username)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already registered"
+        )
+    
+    # Check for existing email
+    if db.query(AppUser).filter(AppUser.email == user.email).first():
+        logger.warning("Registration failed: Email %s already registered", user.email)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
 
+    try:
         hashed_password = hash_password(user.password)
-        db_user = AppUser(username=user.username, email=user.email, password=hashed_password, role_id=1)
+        db_user = AppUser(
+            username=user.username,
+            email=user.email,
+            password=hashed_password,
+            role_id=1
+        )
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
         logger.info("User %s successfully registered", user.username)
         return db_user
     except Exception as e:
+        db.rollback()
         logger.error("Error creating user %s: %s", user.username, str(e))
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
 
 @router.post("/login")  # Login
 def login(user: UserLogin, db: Session = Depends(get_db)):
