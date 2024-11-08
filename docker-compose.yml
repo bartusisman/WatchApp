@@ -19,7 +19,7 @@ services:
     volumes:
       - ./backend:/app
     environment:
-      - DATABASE_URL=postgresql://postgres:password@db:5432/dbname
+      - DATABASE_URL=postgresql://orkun:orkunorkun@db:5432/WatchApp
     depends_on:
       db:
         condition: service_healthy
@@ -27,15 +27,15 @@ services:
   db:
     image: postgres:13
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=dbname
+      - POSTGRES_USER=orkun
+      - POSTGRES_PASSWORD=orkunorkun
+      - POSTGRES_DB=WatchApp
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U orkun -d WatchApp"]
       interval: 5s
       timeout: 5s
       retries: 5
