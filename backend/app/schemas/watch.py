@@ -20,7 +20,7 @@ class WatchBase(BaseModel):
     stock: int
     warranty_status: str
     distributor: str
-    image_data: Optional[str]  # Can be None if not provided
+    image_data: Optional[bytes]  # Can be None if not provided
 
 
 # Model used for creating a new Watch entry

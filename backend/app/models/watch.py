@@ -1,6 +1,7 @@
 from sqlalchemy import (
     Column,
     Integer,
+    LargeBinary,
     String,
     ForeignKey,
     TIMESTAMP,
@@ -28,7 +29,7 @@ class Watch(Base):
     stock = Column(Integer)
     warranty_status = Column(String)
     distributor = Column(String)
-    image_data = Column(String)  # Not sure, depends on Barış
+    image_data = Column(LargeBinary)  # Not sure, depends on Barış
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     updated_at = Column(TIMESTAMP, default=datetime.utcnow)
 
