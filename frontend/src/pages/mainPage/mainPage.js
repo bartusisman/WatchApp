@@ -12,10 +12,10 @@ function Main() {
             <Header />
             <div className="main-content">
                 <button 
-                    onClick={() => navigate('/productpage')} 
+                    onClick={() => navigate('/productpage/1')} 
                     className="product-page-button"
                 >
-                    Go to Product Page
+                    Go to Watch 1
                 </button>
                 <FeaturedBrands />
                 {/* Other components will go here */}

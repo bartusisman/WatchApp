@@ -5,9 +5,23 @@ import WatchDetails from './components/WatchDetails/WatchDetails';
 import Header from '../../components/common/Header/Header';
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage/ErrorMessage';
+import { base64ToImageUrl } from '../../utilities/imageUtils';
+import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
+
 function ProductPage() {
     const { watchId } = useParams();
-    const [watch, setWatch] = useState(null);
+    const [watch, setWatch] = useState({
+        model: null,
+        reference_number: null,
+        case_material: null,
+        dial_color: null,
+        year: null,
+        description: null,
+        price: null,
+        warranty_status: null,
+        distributor: null,
+        image_data: null
+    });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -15,41 +29,40 @@ function ProductPage() {
         const fetchWatch = async () => {
             try {
                 if (watchId === '-1') {
-                    // Test data for watchId -1
                     setWatch({
-                        name: "Test Watch",
-                        reference: "TEST-123",
-                        price: "1000",
-                        condition: "New",
-                        caseMaterial: "Stainless Steel",
-                        dialColor: "Black",
-                        year: "2024",
-                        warrantyStatus: "Active",
+                        model: "Test Watch",
+                        reference_number: "TEST-123",
+                        case_material: "Steel",
+                        dial_color: "Black",
+                        year: 2024,
                         description: "This is a test watch description",
-                        imageUrl: "temp"
+                        price: "1000",
+                        warranty_status: "Under Warranty",
+                        distributor: "Official Dealer",
+                        image_data: null
                     });
                 } else {
                     const response = await fetch(`http://localhost:8000/watches/${watchId}`);
                     if (!response.ok) {
-                        throw new Error('Watch not found');
+                        throw new Error(`Failed to fetch watch (Status: ${response.status})`);
                     }
                     const data = await response.json();
+                    console.log('Fetched watch data:', data);
                     setWatch(data);
                 }
             } catch (err) {
                 setError(err.message);
                 // Set default data when API fails
                 setWatch({
-                    name: null,
-                    reference: null,
+                    model: null,
+                    reference_number: null,
                     price: null,
-                    condition: null,
-                    caseMaterial: null,
-                    dialColor: null,
+                    case_material: null,
+                    dial_color: null,
                     year: null,
-                    warrantyStatus: null,
+                    warranty_status: null,
                     description: null,
-                    imageUrl: "temp"
+                    image_data: "temp"
                 });
             } finally {
                 setLoading(false);
@@ -69,8 +82,8 @@ function ProductPage() {
                 <div className="product-left">
                     <div className="image-container">
                         <img 
-                            src={watch?.imageUrl || "temp"} 
-                            alt={watch?.name || "temp"} 
+                            src={watch?.image_data ? base64ToImageUrl(watch.image_data) : PLACEHOLDER_WATCH_IMAGE} 
+                            alt={watch?.model || "Watch"} 
                             className="product-image"
                         />
                     </div>
