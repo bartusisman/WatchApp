@@ -82,3 +82,14 @@ def delete_watch(watch_id: int, db: Session = Depends(get_db), current_user: App
     except Exception as e:
         logger.error("Error deleting watch with ID %s: %s", watch_id, str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+@router.get("/test")
+def test_watch_table(db: Session = Depends(get_db)):
+    try:
+        watches = db.query(Watch).all()
+        return {"count": len(watches)}
+    except Exception as e:
+        logger.error("Error testing watch table: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+

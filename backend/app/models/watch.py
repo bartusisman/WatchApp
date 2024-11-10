@@ -6,6 +6,7 @@ from sqlalchemy import (
     ForeignKey,
     TIMESTAMP,
     DECIMAL,
+    Text
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -29,7 +30,7 @@ class Watch(Base):
     stock = Column(Integer)
     warranty_status = Column(String)
     distributor = Column(String)
-    image_data = Column(LargeBinary)  # Not sure, depends on Barış
+    image_data = Column(Text)  # Not sure, depends on Barış
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     updated_at = Column(TIMESTAMP, default=datetime.utcnow)
 
