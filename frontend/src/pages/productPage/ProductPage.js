@@ -7,6 +7,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinne
 import ErrorMessage from '../../components/common/ErrorMessage/ErrorMessage';
 import { base64ToImageUrl } from '../../utilities/imageUtils';
 import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
+import StockDisplay from './components/StockDisplay/StockDisplay';
 
 function ProductPage() {
     const { watchId } = useParams();
@@ -87,6 +88,7 @@ function ProductPage() {
                             className="product-image"
                         />
                     </div>
+                    <StockDisplay stock={watch?.stock || 0} />
                     <div className="product-description">
                         <h3>Description</h3>
                         <p>{watch?.description || "temp"}</p>
