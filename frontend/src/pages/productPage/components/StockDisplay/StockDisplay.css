@@ -1,0 +1,29 @@
+.stock-display {
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 24px 0;
+}
+
+.stock-display.in-stock {
+    background-color: #f0f9f0;
+    color: #2ecc71;
+}
+
+.stock-display.out-of-stock {
+    background-color: #fef2f2;
+    color: #e74c3c;
+}
+
+.stock-icon {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.stock-text {
+    font-size: 16px;
+}
