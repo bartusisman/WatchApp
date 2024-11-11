@@ -2,7 +2,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.watch import Watch, WatchCategory, Category
-from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse
+from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse, WatchBrandResponse
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
 from app.models.user import AppUser
@@ -168,5 +168,19 @@ def test_watch_table(db: Session = Depends(get_db)):
     except Exception as e:
         logger.error("Error testing watch table: %s", str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+
+@router.get("/getBrandAndModel/{watch_id}", response_model=WatchBrandResponse)
+def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
+    watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
+    
+    if not watch:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Watch not found")
+
+    return WatchBrandResponse(
+        watch_id=watch.watch_id,
+        model=watch.model,
+        brand=watch.brand.name
+    )
     
 

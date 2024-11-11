@@ -59,3 +59,11 @@ class WatchResponse(WatchBase):
         if self.image_data:
             data['image_data'] = base64.b64encode(self.image_data).decode('utf-8')
         return data
+    
+class WatchBrandResponse(BaseModel):
+    watch_id: int
+    model: str
+    brand: str
+
+    class Config:
+        orm_mode = True
