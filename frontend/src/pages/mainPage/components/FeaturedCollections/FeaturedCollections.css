@@ -1,45 +1,136 @@
 .featured-collections {
-    padding: 60px 50px;
+    padding: 40px 50px;
     background-color: white;
+    max-width: 1400px;
+    margin: 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .featured-collections h2 {
     text-align: center;
-    font-size: 32px;
+    font-size: 36px;
     color: #333;
     margin-bottom: 40px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
 }
 
 .collection-section {
-    margin-bottom: 50px;
+    margin-bottom: 40px;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #fff;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
 }
 
-.collection-section h3 {
+.collection-section:last-child {
+    margin-bottom: 0;
+}
+
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    transition: all 0.3s ease;
+}
+
+.collection-header:hover {
+    border-bottom-color: #666;
+}
+
+.collection-title {
     font-size: 24px;
     color: #444;
-    margin-bottom: 20px;
-    padding-left: 20px;
+    flex: 0 0 200px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.collection-title:after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #333;
+    transition: width 0.3s ease;
+}
+
+.collection-title:hover {
+    color: #000;
+}
+
+.collection-title:hover:after {
+    width: 100%;
+}
+
+.collection-description {
+    flex: 1;
+    color: #666;
+    font-size: 16px;
+    line-height: 1.6;
+    padding-left: 40px;
+    font-style: italic;
+    transition: color 0.3s ease;
+}
+
+.collection-header:hover .collection-description {
+    color: #444;
 }
 
 .watches-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 30px;
-    padding: 0 20px;
+    padding: 0;
+}
+
+/* Add smooth transition for watch cards if they have hover effects */
+.watches-row > * {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 @media (max-width: 1024px) {
     .watches-row {
         grid-template-columns: repeat(2, 1fr);
     }
+    
+    .collection-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .collection-title {
+        flex: none;
+    }
+    
+    .collection-description {
+        padding-left: 0;
+    }
 }
 
 @media (max-width: 768px) {
     .featured-collections {
         padding: 40px 20px;
+        border-radius: 12px;
     }
 
     .watches-row {
         grid-template-columns: 1fr;
+    }
+
+    .featured-collections h2 {
+        font-size: 28px;
     }
 } 
