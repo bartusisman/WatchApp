@@ -53,7 +53,6 @@ function ProductPage() {
                 }
             } catch (err) {
                 setError(err.message);
-                // Set default data when API fails
                 setWatch({
                     model: null,
                     reference_number: null,
