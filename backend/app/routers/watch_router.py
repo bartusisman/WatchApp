@@ -1,14 +1,91 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from app.models.watch import Watch
+from app.models.watch import Watch, WatchCategory, Category
 from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
 from app.models.user import AppUser
+from fastapi import Query
+from typing import Optional,List
+from decimal import Decimal
+
 
 router = APIRouter(prefix="/watches", tags=["watches"])
 logger = logging.getLogger("watch_router")
+
+
+@router.get("/filter", response_model=List[WatchResponse])
+def filter_watches(
+    brand_id: Optional[int] = Query(None),
+    category_id: Optional[int] = Query(None),
+    dial_color: Optional[str] = Query(None),
+    case_material: Optional[str] = Query(None),
+    min_price: Optional[Decimal] = Query(None),
+    max_price: Optional[Decimal] = Query(None),
+    sort_by_price: Optional[str] = Query(None, regex="^(asc|desc)$"),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Start building the query
+        query = db.query(Watch)
+        
+        # Apply filters conditionally
+        if brand_id is not None:
+            query = query.filter(Watch.brand_id == brand_id)
+
+        # Join with WatchCategory to filter by category_id
+        if category_id is not None:
+            query = query.join(WatchCategory, Watch.watch_id == WatchCategory.watch_id)\
+                         .filter(WatchCategory.category_id == category_id)
+        
+        if dial_color is not None:
+            query = query.filter(Watch.dial_color.ilike(f"%{dial_color}%"))
+        if case_material is not None:
+            query = query.filter(Watch.case_material.ilike(f"%{case_material}%"))
+        if min_price is not None:
+            query = query.filter(Watch.price >= min_price)
+        if max_price is not None:
+            query = query.filter(Watch.price <= max_price)
+
+        # Apply sorting by price
+        if sort_by_price == "asc":
+            query = query.order_by(Watch.price.asc())
+        elif sort_by_price == "desc":
+            query = query.order_by(Watch.price.desc())
+
+        # Execute the query and get results
+        watches = query.all()
+        
+        # Return results with proper response model
+        return [WatchResponse.from_orm(watch) for watch in watches]
+
+    except Exception as e:
+        logger.error("Error filtering watches: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+@router.get("/dial-colors", response_model=List[str])
+def get_all_dial_colors(db: Session = Depends(get_db)):
+    try:
+        # Query to get all unique dial colors
+        dial_colors = db.query(Watch.dial_color).distinct().all()
+        # Extract the values as a list of strings
+        return [color[0] for color in dial_colors]
+    except Exception as e:
+        logger.error("Error fetching dial colors: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
+@router.get("/case-materials", response_model=List[str])
+def get_all_case_materials(db: Session = Depends(get_db)):
+    try:
+        # Query to get all unique case materials
+        case_materials = db.query(Watch.case_material).distinct().all()
+        # Extract the values as a list of strings
+        return [material[0] for material in case_materials]
+    except Exception as e:
+        logger.error("Error fetching case materials: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
 
 @router.get("/", response_model=list[WatchResponse])  # Get all watches
 def get_all_watches(db: Session = Depends(get_db)):

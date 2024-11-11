@@ -1,17 +1,35 @@
 from sqlalchemy import (
     Column,
     Integer,
-    LargeBinary,
     String,
     ForeignKey,
     TIMESTAMP,
     DECIMAL,
-    Text
+    Text,
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.core.database import Base
 
+# WatchCategory join table model
+class WatchCategory(Base):
+    __tablename__ = "watch_category"
+    
+    watch_id = Column(Integer, ForeignKey("watch.watch_id"), primary_key=True)
+    category_id = Column(Integer, ForeignKey("category.category_id"), primary_key=True)
+
+# Category model
+class Category(Base):
+    __tablename__ = "category"
+    
+    category_id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    description = Column(String(255), nullable=True)
+
+    # Relationship to watch through WatchCategory join table
+    watches = relationship("Watch", secondary="watch_category", back_populates="category")
+
+# Watch model
 class Watch(Base):
     __tablename__ = 'watch'
 
@@ -30,13 +48,17 @@ class Watch(Base):
     stock = Column(Integer)
     warranty_status = Column(String)
     distributor = Column(String)
-    image_data = Column(Text)  # Not sure, depends on Barış
+    image_data = Column(Text)
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     updated_at = Column(TIMESTAMP, default=datetime.utcnow)
 
+    # Relationships
     brand = relationship('Brand', back_populates='watches')
     condition = relationship('ConditionType')
     status = relationship('StatusType')
     user = relationship('AppUser', back_populates='watches')
     reviews = relationship('Review', back_populates='watch')
     transactions = relationship('Transaction', back_populates='watch')
+    
+    # Relationship to Category through WatchCategory
+    category = relationship("Category", secondary="watch_category", back_populates="watches", uselist=False)
