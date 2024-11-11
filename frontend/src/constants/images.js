@@ -1,0 +1,1 @@
+export const PLACEHOLDER_WATCH_IMAGE = 'https://placehold.co/600x600?text=Watch+Image+Not+Available';

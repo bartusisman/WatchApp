@@ -64,3 +64,49 @@
 .main-content {
     padding-top: 80px; /* To account for fixed header */
 }
+
+.product-page-button {
+    margin: 20px auto;
+    padding: 12px 24px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block;
+}
+
+.product-page-button:hover {
+    background-color: #0056b3;
+}
+
+.main-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.main-nav-button {
+    padding: 12px 24px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.main-nav-button:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+.main-nav-button:active {
+    transform: translateY(0);
+}

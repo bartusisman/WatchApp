@@ -1,0 +1,39 @@
+.error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: transparent;
+}
+
+.error-content {
+    text-align: center;
+    padding: 2rem;
+    border-radius: 8px;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.error-content h2 {
+    color: #e74c3c;
+    margin-bottom: 1rem;
+}
+
+.error-content p {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.retry-button {
+    padding: 10px 20px;
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.retry-button:hover {
+    background-color: #c0392b;
+}

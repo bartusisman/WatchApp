@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from decimal import Decimal
 from datetime import datetime
 from typing import Optional
-
+import base64
 
 # Base model for Watch, used as a foundation for other models
 class WatchBase(BaseModel):
@@ -20,13 +20,11 @@ class WatchBase(BaseModel):
     stock: int
     warranty_status: str
     distributor: str
-    image_data: Optional[str]  # Can be None if not provided
-
+    image_data: Optional[str]  # Binary data
 
 # Model used for creating a new Watch entry
 class WatchCreate(WatchBase):
     pass  # Inherits all fields from WatchBase; no extra fields needed
-
 
 # Model used for updating an existing Watch entry; all fields are optional
 class WatchUpdate(BaseModel):
@@ -43,8 +41,7 @@ class WatchUpdate(BaseModel):
     stock: Optional[int] = None
     warranty_status: Optional[str] = None
     distributor: Optional[str] = None
-    image_data: Optional[str] = None
-
+    image_data: Optional[bytes] = None  # Update to Optional[bytes] for consistency
 
 # Model for the response of a Watch entry, includes additional fields like watch_id, created_at, and updated_at
 class WatchResponse(WatchBase):
@@ -52,5 +49,13 @@ class WatchResponse(WatchBase):
     created_at: datetime
     updated_at: datetime
 
+    # Configurations for ORM compatibility
     class Config:
-        from_attributes=True  # Enables compatibility with SQLAlchemy ORM models
+        from_attributes = True
+
+    # Method to encode image data as base64 for JSON responses
+    def dict(self, **kwargs):
+        data = super().dict(**kwargs)
+        if self.image_data:
+            data['image_data'] = base64.b64encode(self.image_data).decode('utf-8')
+        return data
