@@ -5,6 +5,7 @@ import Login from './pages/loginPage/Login';
 import Register from './pages/registerPage/Register';
 import Main from './pages/mainPage/mainPage';
 import ProductPage from './pages/productPage/ProductPage';
+import ListWatches from './pages/listWatches/ListWatches';
 
 function App() {
     return (
@@ -15,6 +16,7 @@ function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Register />} />
                     <Route path="/productpage/:watchId" element={<ProductPage />} />
+                    <Route path="/watches" element={<ListWatches />} />
                 </Routes>
             </Router>
         </div>
