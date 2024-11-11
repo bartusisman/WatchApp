@@ -1,16 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
 
 function Header() {
     const [searchQuery, setSearchQuery] = useState('');
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [username, setUsername] = useState('');
     const navigate = useNavigate();
+
+    useEffect(() => {
+        // Check if user is logged in by looking for token and username in localStorage
+        const token = localStorage.getItem('token');
+        const storedUsername = localStorage.getItem('username');
+        if (token && storedUsername) {
+            setIsLoggedIn(true);
+            setUsername(storedUsername);
+        }
+    }, []);
 
     const handleSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
             navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
         }
+    };
+
+    const handleLogout = () => {
+        // Clear localStorage
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        setIsLoggedIn(false);
+        setUsername('');
+        // Optional: Show a toast or notification
+        alert('Signing out...');
+        // Redirect to home page
+        navigate('/');
     };
 
     return (
@@ -51,8 +75,16 @@ function Header() {
 
             <div className="right-section">
                 <div className="nav-buttons">
-                    <button onClick={() => navigate('/login')} className="nav-button">Sign In</button>
-                    <button onClick={() => navigate('/signup')} className="nav-button register">Sign Up</button>
+                    {isLoggedIn ? (
+                        <button onClick={handleLogout} className="nav-button logout">
+                            Log out ({username})
+                        </button>
+                    ) : (
+                        <>
+                            <button onClick={() => navigate('/login')} className="nav-button">Sign In</button>
+                            <button onClick={() => navigate('/signup')} className="nav-button register">Sign Up</button>
+                        </>
+                    )}
                     <div className="cart-container" onClick={() => navigate('/cart')}>
                         <img src="/images/mainPage/cartPic.png" alt="Shopping Cart" className="cart-icon" />
                         <span className="cart-text">Cart</span>

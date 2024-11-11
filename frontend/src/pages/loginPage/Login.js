@@ -50,12 +50,13 @@ function Login() {
             // Store the token
             localStorage.setItem('token', data.access_token);
             localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('username', username);
             
             setSuccess('Login successful! Redirecting...');
 
             // Redirect after a short delay
             setTimeout(() => {
-                navigate('/dashboard');
+                navigate('/');
             }, 1500);
 
         } catch (err) {
