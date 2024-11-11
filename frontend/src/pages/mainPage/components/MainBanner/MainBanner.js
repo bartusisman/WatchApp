@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import './MainBanner.css';
 
 const bannerImages = [
-    { url: '/images/banner1.jpg', title: 'Luxury Collection' },
-    { url: '/images/banner2.jpg', title: 'Sport Watches' },
-    { url: '/images/banner3.jpg', title: 'Classic Timepieces' }
+    { url: '/images/banner1.png', title: 'Luxury Collection' },
+    { url: '/images/banner2.png', title: 'Sport Watches' },
+    { url: '/images/banner3.png', title: 'Classic Timepieces' }
 ];
 
 function MainBanner() {

@@ -1,6 +1,7 @@
 .main-container {
     min-height: 100vh;
-    background-color: #fff;
+    display: flex;
+    flex-direction: column;
 }
 
 .main-header {
@@ -62,7 +63,9 @@
 }
 
 .main-content {
-    padding-top: 300px;
+    padding-top: 1600px;
+    flex: 1;
+    width: 100%;
     position: relative;
     z-index: 1;
 }

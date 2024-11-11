@@ -47,16 +47,18 @@ function ListWatches() {
     if (error) return <ErrorMessage message={error} />;
 
     return (
-        <div className="list-watches-page">
+        <div className="list-watches-container">
             <Header />
-            <div className="watches-grid">
-                {watches.map((watch) => (
-                    <WatchCard
-                        key={watch.id}
-                        watch={watch}
-                        onClick={handleWatchClick}
-                    />
-                ))}
+            <div className="list-watches-page">
+                <div className="watches-grid">
+                    {watches.map((watch) => (
+                        <WatchCard
+                            key={watch.id}
+                            watch={watch}
+                            onClick={handleWatchClick}
+                        />
+                    ))}
+                </div>
             </div>
         </div>
     );
