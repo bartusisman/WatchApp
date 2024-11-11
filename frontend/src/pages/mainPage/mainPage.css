@@ -62,7 +62,9 @@
 }
 
 .main-content {
-    padding-top: 80px; /* To account for fixed header */
+    padding-top: 300px;
+    position: relative;
+    z-index: 1;
 }
 
 .product-page-button {

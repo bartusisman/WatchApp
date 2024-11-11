@@ -8,6 +8,8 @@ function Register() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -79,21 +81,39 @@ function Register() {
                 </div>
                 <div className="form-group">
                     <label>Password</label>
-                    <input 
-                        type="password" 
-                        value={password} 
-                        onChange={(e) => setPassword(e.target.value)} 
-                        required
-                    />
+                    <div className="password-input-container">
+                        <input 
+                            type={showPassword ? "text" : "password"}
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            required
+                        />
+                        <button 
+                            type="button" 
+                            className="show-password-button"
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            {showPassword ? "Hide" : "Show"}
+                        </button>
+                    </div>
                 </div>
                 <div className="form-group">
                     <label>Confirm Password</label>
-                    <input 
-                        type="password" 
-                        value={confirmPassword} 
-                        onChange={(e) => setConfirmPassword(e.target.value)} 
-                        required
-                    />
+                    <div className="password-input-container">
+                        <input 
+                            type={showConfirmPassword ? "text" : "password"}
+                            value={confirmPassword} 
+                            onChange={(e) => setConfirmPassword(e.target.value)} 
+                            required
+                        />
+                        <button 
+                            type="button" 
+                            className="show-password-button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                            {showConfirmPassword ? "Hide" : "Show"}
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" className="register-button">Create Account</button>
                 <div className="divider">OR</div>

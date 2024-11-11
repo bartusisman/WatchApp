@@ -157,3 +157,31 @@ input[type="password"] {
     font-size: 18px;
     line-height: 1;
 }
+
+.password-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-container input {
+    flex: 1;
+    padding-right: 65px;
+}
+
+.show-password-button {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #0073e6;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px 10px;
+}
+
+.show-password-button:hover {
+    text-decoration: underline;
+}
