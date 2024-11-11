@@ -1,0 +1,76 @@
+.brand-grid-section {
+    padding: 420px 50px 60px;
+    background-color: #f8f9fa;
+    position: relative;
+    z-index: 1;
+}
+
+.brand-grid-section h2 {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 32px;
+    color: #333;
+}
+
+.brand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.brand-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.brand-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.brand-image-container {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.brand-image-container img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.brand-card h3 {
+    font-size: 18px;
+    color: #333;
+    margin: 0;
+}
+
+.brand-image-container img[alt="Patek Philippe"] {
+    max-width: 140%;
+    max-height: 140%;
+}
+
+.brand-image-container img[alt="IWC"] {
+    max-width: 70%;
+    max-height: 70%;
+}
+
+@media (max-width: 768px) {
+    .brand-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .brand-grid-section {
+        padding: 40px 20px;
+    }
+} 

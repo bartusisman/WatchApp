@@ -1,9 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
 
 function Header() {
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (searchQuery.trim()) {
+            navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+        }
+    };
 
     return (
         <header className="main-header">
@@ -14,6 +22,12 @@ function Header() {
                     className="header-logo"
                     onClick={() => navigate('/')}
                 />
+                <button 
+                    onClick={() => navigate('/watches')} 
+                    className="nav-button list-watches"
+                >
+                    List Watches
+                </button>
             </div>
 
             <div className="center-section">
@@ -22,8 +36,16 @@ function Header() {
                         type="text" 
                         placeholder="Search for watches, brands..." 
                         className="search-input"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSearch(e)}
                     />
-                    <img src="/images/mainPage/searchPic.png" alt="Search" className="search-icon" />
+                    <img 
+                        src="/images/mainPage/searchPic.png" 
+                        alt="Search" 
+                        className="search-icon"
+                        onClick={handleSearch}
+                    />
                 </div>
             </div>
 

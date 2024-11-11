@@ -1,7 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/common/Header/Header';
-import FeaturedBrands from './components/FeaturedBrands/FeaturedBrands';
+import MainBanner from './components/MainBanner/MainBanner';
+import BrandGrid from './components/BrandGrid/BrandGrid';
+import FeaturedCollections from './components/FeaturedCollections/FeaturedCollections';
+import CustomerReviews from './components/CustomerReviews/CustomerReviews';
+import Footer from './components/Footer/Footer';
 import './mainPage.css';
 
 function Main() {
@@ -11,22 +15,12 @@ function Main() {
         <div className="main-container">
             <Header />
             <div className="main-content">
-                <div className="main-buttons">
-                    <button 
-                        onClick={() => navigate('/watches')} 
-                        className="main-nav-button"
-                    >
-                        Browse All Watches
-                    </button>
-                    <button 
-                        onClick={() => navigate('/productpage/1')} 
-                        className="main-nav-button"
-                    >
-                        Go to Watch 1
-                    </button>
-                </div>
-                <FeaturedBrands />
+                <MainBanner />
+                <BrandGrid />
+                <FeaturedCollections />
+                <CustomerReviews />
             </div>
+            <Footer />
         </div>
     );
 }
