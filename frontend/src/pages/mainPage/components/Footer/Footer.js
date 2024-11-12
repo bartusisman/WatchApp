@@ -66,7 +66,7 @@ function Footer() {
                         <img src="/images/social/facebookLogo.jpg" alt="Facebook" />
                     </a>
                     <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                        <img src="/images/social/instagram.png" alt="Instagram" />
+                        <img src="/images/social/InstagramLogo 1.jpg" alt="Instagram" />
                     </a>
                     <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
                         <img src="/images/social/twitter.png" alt="Twitter" />
