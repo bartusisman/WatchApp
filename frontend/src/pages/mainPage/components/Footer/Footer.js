@@ -63,7 +63,7 @@ function Footer() {
                 <p>&copy; 2024 Luxury Watch Store. All rights reserved.</p>
                 <div className="social-links">
                     <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
-                        <img src="/images/social/facebook.png" alt="Facebook" />
+                        <img src="/images/social/facebookLogo.jpg" alt="Facebook" />
                     </a>
                     <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
                         <img src="/images/social/instagram.png" alt="Instagram" />
