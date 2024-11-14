@@ -21,9 +21,10 @@ function Header() {
     const handleSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+            navigate(`/searchPage?q=${encodeURIComponent(searchQuery.trim())}`);
         }
     };
+    
 
     const handleLogout = () => {
         // Clear localStorage
