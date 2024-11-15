@@ -84,6 +84,65 @@ This document outlines the available endpoints for managing users, watches, tran
 
 ---
 
+## Category
+
+### Get Categories
+- **URL:** `/watches/categories`
+- **Method:** `GET`
+- **Description:** Retrieves a list of all watch categories.
+- **Response:** 200 OK, returns a list of category data.
+  - **Response Body Example:**
+    ```json
+    [
+      {
+        "category_id": 1,
+        "name": "Diver",
+        "description": "Watches designed for underwater diving with high water resistance."
+      },
+      {
+        "category_id": 2,
+        "name": "Chronograph",
+        "description": "Watches with stopwatch functionality, often used for timing events."
+      },
+      {
+        "category_id": 3,
+        "name": "Dress",
+        "description": "Elegant watches typically worn with formal attire."
+      }
+    ]
+    ```
+
+### Get Watches by Category
+- **URL:** `/watches/categories/{category_id}/watches`
+- **Method:** `GET`
+- **Description:** Retrieves a list of watches belonging to a specific category.
+- **Path Parameters:**
+  - `category_id` (integer): ID of the category.
+- **Response:** 200 OK, returns a list of watches for the given category.
+  - **Response Body Example:**
+    ```json
+    [
+      {
+        "model": "Seamaster",
+        "reference_number": "Ref_123.45.67",
+        "case_material": "Titanium",
+        "dial_color": "Black",
+        "year": 2020,
+        "brand_id": 5,
+        "condition_id": 1,
+        "status_id": 1,
+        "user_id": 12,
+        "description": "Omega Seamaster with high water resistance and a durable titanium case.",
+        "price": "12000.00",
+        "stock": 10,
+        "warranty_status": "2 Years Warranty",
+        "distributor": "Authorized Dealer",
+        "image_data": "iVBORw0KGgoAAAANSUhEUgAAA..."
+      }
+    ]
+  ```
+---
+
 ## Transactions
 
 ### Create Transaction
