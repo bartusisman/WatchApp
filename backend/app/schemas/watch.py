@@ -66,4 +66,4 @@ class WatchBrandResponse(BaseModel):
     brand: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.watch import Watch, WatchCategory, Category
 from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse, WatchBrandResponse
+from app.schemas.category import CategoryResponse
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
 from app.models.user import AppUser
@@ -98,6 +99,16 @@ def get_all_watches(db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
 
 
+@router.get("/categories", response_model=List[CategoryResponse])  # Get all categories
+def get_all_categories(db: Session = Depends(get_db)):
+    try:
+        categories = db.query(Category).all()
+        return [{"category_id": category.category_id, "name": category.name, "description": category.description} for category in categories]
+    except Exception as e:
+        logger.error("Error fetching categories: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
+
 @router.get("/{watch_id}", response_model=WatchResponse)  # Get a specific watch
 def get_watch(watch_id: int, db: Session = Depends(get_db)):
     try:
@@ -184,3 +195,18 @@ def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
     )
     
 
+@router.get("/categories/{category_id}/watches", response_model=List[WatchResponse])  # Get watches of a specific category
+def get_watches_by_category(category_id: int, db: Session = Depends(get_db)):
+    try:
+        watches = db.query(Watch)\
+            .join(WatchCategory, Watch.watch_id == WatchCategory.watch_id)\
+            .filter(WatchCategory.category_id == category_id)\
+            .all()
+        
+        if not watches:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No watches found for this category")
+        
+        return [WatchResponse.from_orm(watch) for watch in watches]
+    except Exception as e:
+        logger.error("Error fetching watches for category %s: %s", category_id, str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
