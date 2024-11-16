@@ -10,10 +10,34 @@ from app.models.user import AppUser
 from fastapi import Query
 from typing import Optional,List
 from decimal import Decimal
-
+from sqlalchemy import or_
 
 router = APIRouter(prefix="/watches", tags=["watches"])
 logger = logging.getLogger("watch_router")
+
+
+@router.get("/search", response_model=List[WatchResponse])  # Search wwatch by model or description
+def search_watches(
+    query: str = Query(..., description="Search query for model or description"),
+    db: Session = Depends(get_db)
+):
+    try:
+        logger.info(f"Search query received: {query}")
+        watches = db.query(Watch).filter(
+            or_(
+                Watch.model.ilike(f"%{query}%"),
+                Watch.description.ilike(f"%{query}%")
+            )
+        ).all()
+        
+        if not watches:
+            return []
+        
+        return [WatchResponse.from_orm(watch) for watch in watches]
+
+    except Exception as e:
+        logger.error("Error searching watches: %s", str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
 
 
 @router.get("/filter", response_model=List[WatchResponse])
