@@ -4,7 +4,7 @@ import './CustomerReviews.css';
 const dummyReviews = [
     {
         id: 1,
-        name: "John D.",
+        name: "Taylor D.",
         rating: 5,
         review: "Exceptional service and authentic watches. The Rolex I purchased exceeded my expectations.",
         date: "2024-02-15",
