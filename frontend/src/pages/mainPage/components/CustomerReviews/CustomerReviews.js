@@ -12,7 +12,7 @@ const dummyReviews = [
     },
     {
         id: 2,
-        name: "Sarah M.",
+        name: "Sara M.",
         rating: 4,
         review: "Great selection of luxury watches. Shipping was fast and secure.",
         date: "2024-02-10",
