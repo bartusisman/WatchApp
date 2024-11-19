@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.watch import Watch, WatchCategory, Category
 from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse, WatchBrandResponse
+from app.models.review import Review
 from app.schemas.category import CategoryResponse
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
@@ -10,7 +11,7 @@ from app.models.user import AppUser
 from fastapi import Query
 from typing import Optional,List
 from decimal import Decimal
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 
 router = APIRouter(prefix="/watches", tags=["watches"])
 logger = logging.getLogger("watch_router")
@@ -88,6 +89,48 @@ def filter_watches(
     except Exception as e:
         logger.error("Error filtering watches: %s", str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+@router.get("/popular", response_model=List[WatchResponse])
+def get_popular_watches(
+    sort_by: str = Query("desc", regex="^(asc|desc)$"),
+    db: Session = Depends(get_db)
+):
+    """
+    Retrieve watches sorted by the number of reviews (popularity).
+
+    Parameters:
+    - sort_by: "asc" for ascending order, "desc" for descending order (default: "desc").
+    """
+    try:
+        # Subquery to count the number of reviews for each watch
+        subquery = db.query(
+            Review.watch_id, func.count(Review.review_id).label("review_count")
+        ).group_by(Review.watch_id).subquery()
+
+        # Join Watch with the subquery and sort by review_count
+        query = db.query(Watch, subquery.c.review_count).outerjoin(
+            subquery, Watch.watch_id == subquery.c.watch_id
+        )
+        
+        # Apply sorting based on review count
+        if sort_by == "asc":
+            query = query.order_by(subquery.c.review_count.asc().nullslast())
+        else:
+            query = query.order_by(subquery.c.review_count.desc().nullslast())
+        
+        # Fetch results
+        results = query.all()
+
+        # Extract the watches and map them to the response model
+        watches = [result[0] for result in results]
+        return [WatchResponse.from_orm(watch) for watch in watches]
+
+    except Exception as e:
+        logger.error("Error fetching popular watches: %s", str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
     
 @router.get("/dial-colors", response_model=List[str])
 def get_all_dial_colors(db: Session = Depends(get_db)):
