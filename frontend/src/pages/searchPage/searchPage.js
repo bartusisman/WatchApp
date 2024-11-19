@@ -20,7 +20,7 @@ function SearchPage() {
     useEffect(() => {
         const fetchWatches = async () => {
             try {
-                const response = await fetch('/watches/');
+                const response = await fetch('http://localhost:8000/watches/');
                 if (!response.ok) {
                     throw new Error('Failed to fetch watches');
                 }
@@ -31,9 +31,15 @@ function SearchPage() {
                 }));
                 setWatches(watchesWithIds);
 
-                const filtered = watchesWithIds.filter((watch) =>
-                    watch.model?.toLowerCase().includes(searchQuery.toLowerCase())
-                );
+                const filtered = watchesWithIds.filter((watch) => {
+                    const model = watch.model ? watch.model.toLowerCase() : '';
+                    const description = watch.description ? watch.description.toLowerCase() : '';
+                    return (
+                        model.includes(searchQuery.toLowerCase()) || 
+                        description.includes(searchQuery.toLowerCase()) 
+                    );
+                });
+                
                 setFilteredWatches(filtered);
             } catch (err) {
                 console.error('Fetch error:', err);
