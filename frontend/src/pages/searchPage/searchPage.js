@@ -20,7 +20,7 @@ function SearchPage() {
     useEffect(() => {
         const fetchWatches = async () => {
             try {
-                const response = await fetch('/watches/');
+                const response = await fetch('http://localhost:8000/watches/');
                 if (!response.ok) {
                     throw new Error('Failed to fetch watches');
                 }
