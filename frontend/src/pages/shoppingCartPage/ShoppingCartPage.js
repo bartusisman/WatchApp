@@ -1,10 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useShoppingCart } from '../../context/ShoppingCartContext';
 import './ShoppingCartPage.css';
 import Header from '../../components/common/Header/Header';
+import MockPayment from '../MockPayment/mockPayment';
+import { base64ToImageUrl } from '../../utilities/imageUtils';
+import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
 
 const ShoppingCartPage = () => {
-    const { cart } = useShoppingCart();
+    const { cart, clearCart } = useShoppingCart();
+    const [showPayment, setShowPayment] = useState(false);
+
+    const handlePaymentSuccess = () => {
+        alert("Payment completed successfully!");
+        setShowPayment(false);
+    };
 
     return (
         <div className="shopping-cart-page">
@@ -14,25 +23,46 @@ const ShoppingCartPage = () => {
                 {cart.length === 0 ? (
                     <p className="empty-cart">Your cart is empty. Add some items!</p>
                 ) : (
-                    <ul className="cart-item-list">
-                        {cart.map((item, index) => (
-                            <li key={index} className="cart-item">
-                                <div className="cart-item-image-container">
-                                    <img
-                                        src={item.image_data || 'placeholder-image-url'}
-                                        alt={item.model || "Item"}
-                                        className="cart-item-image"
-                                    />
+                    <>
+                        <div className="cart-items-grid">
+                            {cart.map((item, index) => (
+                                <div key={index} className="cart-item-card">
+                                    <div className="cart-item-image-container">
+                                        <img
+                                            src={item.image_data ? base64ToImageUrl(item.image_data) : PLACEHOLDER_WATCH_IMAGE}
+                                            alt={item.model || "Item"}
+                                            className="cart-item-image"
+                                        />
+                                    </div>
+                                    <div className="cart-item-info">
+                                        <h3 className="cart-item-title">{item.model}</h3>
+                                        <p className="cart-item-price">Price: {item.price} TL</p>
+                                        <p className="cart-item-quantity">Quantity: 1</p>
+                                    </div>
                                 </div>
-                                <div className="cart-item-details">
-                                    <h3>{item.model}</h3>
-                                    <p>Price: {item.price} TL</p>
-                                    <p>Quantity: 1</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                            ))}
+                        </div>
+                        <div className="cart-actions">
+                            {!showPayment && (
+                                <>
+                                    <button
+                                        className="proceed-payment-button"
+                                        onClick={() => setShowPayment(true)}
+                                    >
+                                        Proceed to Payment
+                                    </button>
+                                    <button
+                                        className="clear-cart-button"
+                                        onClick={clearCart}
+                                    >
+                                        Clear Cart
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </>
                 )}
+                {showPayment && <MockPayment onSuccess={handlePaymentSuccess} />}
             </div>
         </div>
     );

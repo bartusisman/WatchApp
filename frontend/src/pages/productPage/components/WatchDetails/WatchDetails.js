@@ -1,7 +1,17 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useShoppingCart } from '../../../../context/ShoppingCartContext'; // ShoppingCartContext'i ekledik
 import './WatchDetails.css';
 
 function WatchDetails({ watch }) {
+    const { addToCart } = useShoppingCart(); // Sepete ekleme işlevi
+    const navigate = useNavigate(); // Yönlendirme işlevi
+
+    const handleBuyNow = () => {
+        addToCart(watch); // Ürünü sepete ekle
+        navigate('/cart'); // Kullanıcıyı sepet sayfasına yönlendir
+    };
+
     return (
         <div className="product-right">
             <div className="product-header">
@@ -37,7 +47,7 @@ function WatchDetails({ watch }) {
             </div>
 
             <div className="product-actions">
-                <button className="buy-button">
+                <button className="buy-button" onClick={handleBuyNow}>
                     <img src="/images/mainPage/cashIcon.png" alt="Cash" className="button-icon" />
                     <span>Buy Now</span>
                 </button>
