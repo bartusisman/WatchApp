@@ -1,68 +1,130 @@
 .shopping-cart-page {
-    padding-top: 120px;
-    padding-left: 40px;
-    padding-right: 40px;
-    padding-bottom: 40px;
-    max-width: 1400px;
-    margin: 0 auto;
+    background-color: #f9f9f9;
+    min-height: 100vh;
+    padding: 20px;
 }
 
-.shopping-cart-container h1 {
+.shopping-cart-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    min-height: 300px; /* Daha iyi boş alan görünümü için minimum yükseklik */
+    display: flex; /* Flexbox kullanımı */
+    flex-direction: column; /* İçerikleri dikey hizala */
+    justify-content: center; /* Dikey merkezleme */
+    align-items: center; /* Yatay merkezleme */
+    text-align: center; /* Metinlerin ortalanması */
+}
+
+h1 {
+    text-align: center;
     font-size: 2rem;
-    margin-bottom: 20px;
     color: #333;
+    margin-bottom: 20px;
 }
 
 .empty-cart {
     font-size: 1.2rem;
-    color: #888;
-    text-align: center;
-    margin-top: 50px;
+    color: #777;
+    font-weight: bold;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    width: 100%; /* Mesajın genişliği konteyner kadar */
+    max-width: 400px; /* Maksimum genişlik sınırı */
 }
 
-.cart-item-list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
+.cart-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
 }
 
-.cart-item {
+.cart-item-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #ddd;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+}
+
+.cart-item-card:hover {
+    transform: scale(1.03);
 }
 
 .cart-item-image-container {
-    width: 120px;
-    height: 120px;
-    background-color: #f5f5f5;
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-right: 20px;
+    width: 100%;
+    max-width: 200px;
+    margin-bottom: 15px;
 }
 
 .cart-item-image {
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    height: auto;
+    object-fit: cover;
+    border-radius: 4px;
 }
 
-.cart-item-details {
-    flex: 1;
+.cart-item-info {
+    text-align: center;
 }
 
-.cart-item-details h3 {
-    margin: 0;
-    font-size: 1.5rem;
+.cart-item-title {
+    font-size: 1.2rem;
+    font-weight: bold;
     color: #333;
+    margin-bottom: 10px;
 }
 
-.cart-item-details p {
-    margin: 5px 0;
+.cart-item-price,
+.cart-item-quantity {
+    font-size: 1rem;
     color: #555;
+    margin: 5px 0;
+}
+
+.cart-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.proceed-payment-button {
+    padding: 10px 20px;
+    background-color: #28a745; /* Yeşil renk */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.proceed-payment-button:hover {
+    background-color: #218838;
+}
+
+.clear-cart-button {
+    padding: 10px 20px;
+    background-color: #dc3545; /* Kırmızı renk */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.clear-cart-button:hover {
+    background-color: #c82333;
 }
