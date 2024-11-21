@@ -21,7 +21,8 @@ function Header() {
     const handleSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            navigate(`/searchPage?q=${encodeURIComponent(searchQuery.trim())}`);
+            navigate(`/watches?q=${encodeURIComponent(searchQuery.trim())}`);
+            setSearchQuery(''); // Clear search input after search
         }
     };
     

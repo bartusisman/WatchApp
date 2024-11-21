@@ -1,7 +1,7 @@
 import React from 'react';
 import './WatchCard.css';
-import { base64ToImageUrl } from '../../../../utilities/imageUtils';
-import { PLACEHOLDER_WATCH_IMAGE } from '../../../../constants/images';
+import { base64ToImageUrl } from '../../../utilities/imageUtils';
+import { PLACEHOLDER_WATCH_IMAGE } from '../../../constants/images';
 
 function WatchCard({ watch, onClick }) {
     const handleClick = () => {

@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import './searchPage.css';
+import { useLocation, useNavigate } from 'react-router-dom';
+import './WatchesPage.css';
 import Header from '../../components/common/Header/Header';
-import WatchCard from '../listWatches/components/WatchCard/WatchCard';
+import WatchCard from '../../components/common/WatchCard/WatchCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage/ErrorMessage';
 
-function SearchPage() {
+function WatchesPage() {
     const [watches, setWatches] = useState([]);
-    const [filteredWatches, setFilteredWatches] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const location = useLocation();
@@ -20,27 +19,25 @@ function SearchPage() {
     useEffect(() => {
         const fetchWatches = async () => {
             try {
-                const response = await fetch('http://localhost:8000/watches/');
+                setLoading(true);
+                let url = 'http://localhost:8000/watches';
+                
+                if (searchQuery.trim()) {
+                    url += `/search?query=${encodeURIComponent(searchQuery.trim())}`;
+                }
+
+                const response = await fetch(url);
                 if (!response.ok) {
                     throw new Error('Failed to fetch watches');
                 }
-                const data = await response.json();
-                const watchesWithIds = data.map((watch) => ({
-                    ...watch,
-                    id: watch.watch_id,
-                }));
-                setWatches(watchesWithIds);
-
-                const filtered = watchesWithIds.filter((watch) => {
-                    const model = watch.model ? watch.model.toLowerCase() : '';
-                    const description = watch.description ? watch.description.toLowerCase() : '';
-                    return (
-                        model.includes(searchQuery.toLowerCase()) || 
-                        description.includes(searchQuery.toLowerCase()) 
-                    );
-                });
                 
-                setFilteredWatches(filtered);
+                const data = await response.json();
+                const watchesWithIds = data.map(watch => ({
+                    ...watch,
+                    id: watch.watch_id
+                }));
+                
+                setWatches(watchesWithIds);
             } catch (err) {
                 console.error('Fetch error:', err);
                 setError(err.message);
@@ -60,13 +57,15 @@ function SearchPage() {
     if (error) return <ErrorMessage message={error} />;
 
     return (
-        <div className="search-page-container">
+        <div className="watches-page-container">
             <Header />
-            <div className="search-results">
-                <h2>Results for "{searchQuery}"</h2>
+            <div className="watches-content">
+                {searchQuery && (
+                    <h2>Search Results for "{searchQuery}"</h2>
+                )}
                 <div className="watches-grid">
-                    {filteredWatches.length > 0 ? (
-                        filteredWatches.map((watch) => (
+                    {watches.length > 0 ? (
+                        watches.map((watch) => (
                             <WatchCard
                                 key={watch.id}
                                 watch={watch}
@@ -74,7 +73,12 @@ function SearchPage() {
                             />
                         ))
                     ) : (
-                        <p>No products found for "{searchQuery}".</p>
+                        <p className="no-results">
+                            {searchQuery 
+                                ? `No watches found matching "${searchQuery}"`
+                                : "No watches available"
+                            }
+                        </p>
                     )}
                 </div>
             </div>
@@ -82,4 +86,4 @@ function SearchPage() {
     );
 }
 
-export default SearchPage;
+export default WatchesPage;

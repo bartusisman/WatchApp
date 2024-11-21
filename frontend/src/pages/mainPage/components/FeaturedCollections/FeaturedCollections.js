@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import WatchCard from '../../../listWatches/components/WatchCard/WatchCard';
+import WatchCard from '../../../../components/common/WatchCard/WatchCard';
 import './FeaturedCollections.css';
 
 function FeaturedCollections() {
