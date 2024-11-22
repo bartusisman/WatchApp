@@ -1,39 +1,148 @@
-.mock-payment-container {
+.payment-container {
     display: flex;
-    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    margin-top: 20px;
-}
-
-.payment-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-width: 300px;
-    border: 1px solid #ddd;
+    height: 100vh;
+    background-color: #f8f9fa;
+    margin: 0;
     padding: 20px;
-    border-radius: 8px;
-    background-color: #f9f9f9;
 }
 
-.payment-form input {
-    padding: 10px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+.payment-card {
+    width: 420px;
+    padding: 30px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-.submit-payment-button {
-    padding: 10px 15px;
-    font-size: 16px;
-    background-color: #007bff;
-    color: white;
+/* Header */
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.payment-header h1 {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.cancel-button {
+    background: none;
     border: none;
-    border-radius: 4px;
+    color: #ff5a5f;
+    font-size: 1rem;
     cursor: pointer;
+    font-weight: bold;
 }
 
-.payment-success h2 {
-    color: green;
+.payment-title {
     text-align: center;
+    margin-bottom: 20px;
+}
+
+.payment-title .card-image {
+    width: 200px;
+    height: auto;
+    margin-bottom: 1px;
+}
+
+.payment-title h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.payment-error {
+    color: red;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.payment-form-group {
+    margin-bottom: 15px;
+}
+
+.payment-form-group label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+    color: #555;
+}
+
+.payment-form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.card-icons {
+    margin-top: 5px;
+    display: flex;
+    gap: 10px;
+}
+
+.card-icons img {
+    width: 30px;
+    height: auto;
+}
+
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.half-width {
+    width: 48%;
+}
+
+.payment-submit-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #4caf50;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.payment-submit-button:hover {
+    background-color: #45a049;
+}
+
+@media (max-width: 480px) {
+    .payment-card {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .payment-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .payment-title h2 {
+        font-size: 1.2rem;
+    }
+
+    .payment-form-group input {
+        font-size: 0.9rem;
+    }
+
+    .payment-submit-button {
+        font-size: 0.9rem;
+        padding: 10px;
+    }
 }

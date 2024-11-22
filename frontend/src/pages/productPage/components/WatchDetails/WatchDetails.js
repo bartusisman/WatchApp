@@ -1,16 +1,23 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useShoppingCart } from '../../../../context/ShoppingCartContext'; // ShoppingCartContext'i ekledik
+import { useShoppingCart } from '../../../../context/ShoppingCartContext'; 
 import './WatchDetails.css';
 
 function WatchDetails({ watch }) {
-    const { addToCart } = useShoppingCart(); // Sepete ekleme işlevi
-    const navigate = useNavigate(); // Yönlendirme işlevi
+    const { addToCart } = useShoppingCart(); 
+    const navigate = useNavigate(); 
 
     const handleBuyNow = () => {
-        addToCart(watch); // Ürünü sepete ekle
-        navigate('/cart'); // Kullanıcıyı sepet sayfasına yönlendir
+        const token = localStorage.getItem("token");
+        if (token) {
+            navigate('/mockPayment'); 
+        } else {
+            alert("Please log in before proceeding to payment.");
+            localStorage.setItem("redirectAfterLogin", `/productpage/${watch?.reference_number}`);
+            navigate('/login'); 
+        }
     };
+    
 
     return (
         <div className="product-right">
