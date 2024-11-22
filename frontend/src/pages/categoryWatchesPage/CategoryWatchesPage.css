@@ -1,23 +1,99 @@
+/* Main container with padding to avoid header overlap */
 .category-watches-page {
-    padding: 20px;
-    max-width: 1200px;
+    padding-top: 520px; /* Compensates for header height */
+    padding-bottom: 20px;
+    min-height: 100vh;
+    background-color: #f8f9fa; /* Light background for better contrast */
+}
+
+/* Category content container */
+.category-content {
+    max-width: 1400px;
     margin: 0 auto;
-}
-
-.category-watches-page h1 {
+    padding: 20px;
+    box-sizing: border-box;
     text-align: center;
-    margin-bottom: 20px;
-    font-size: 28px;
 }
 
+/* Dynamic category title styling */
+.category-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 30px;
+    text-transform: capitalize;
+}
+
+/* Watches grid layout */
 .watches-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive grid */
     gap: 20px;
+    justify-items: center;
+    align-items: stretch;
 }
 
+/* Individual watch card styling */
+.watch-card {
+    width: 100%;
+    max-width: 280px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.watch-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.watch-card img {
+    width: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+
+.watch-card .watch-info {
+    padding: 15px;
+    text-align: center;
+}
+
+.watch-card .watch-model {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.watch-card .watch-price {
+    font-size: 16px;
+    color: #666;
+    font-weight: 500;
+}
+
+/* Adjustments for smaller screens */
 @media (max-width: 768px) {
     .watches-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr); /* Two columns for tablets */
+    }
+
+    .category-title {
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .watches-grid {
+        grid-template-columns: 1fr; /* Single column for mobile */
+    }
+
+    .watch-card {
+        max-width: 100%;
     }
 }
