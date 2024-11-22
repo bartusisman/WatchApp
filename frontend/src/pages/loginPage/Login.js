@@ -37,7 +37,6 @@ function Login() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    // Handle specific authentication errors
                     setError(data.detail);
                 } else if (response.status === 422) {
                     setError('Invalid input format');
@@ -47,17 +46,17 @@ function Login() {
                 return;
             }
 
-            // Store the token
+            // Store the token and user info
             localStorage.setItem('token', data.access_token);
             localStorage.setItem('user', JSON.stringify(data.user));
             localStorage.setItem('username', username);
-            
+
             setSuccess('Login successful! Redirecting...');
 
-            // Redirect after a short delay
-            setTimeout(() => {
-                navigate('/');
-            }, 1500);
+            // Redirect to the saved page or home
+            const redirectAfterLogin = localStorage.getItem("redirectAfterLogin") || "/";
+            navigate(redirectAfterLogin);
+            localStorage.removeItem("redirectAfterLogin");
 
         } catch (err) {
             console.error('Login error:', err);
