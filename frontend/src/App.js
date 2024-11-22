@@ -7,6 +7,7 @@ import Main from './pages/mainPage/mainPage';
 import ProductPage from './pages/productPage/ProductPage';
 import ShoppingCartPage from './pages/shoppingCartPage/ShoppingCartPage';
 import WatchesPage from './pages/watches/WatchesPage';
+import CategoryWatchesPage from './pages/categoryWatchesPage/CategoryWatchesPage';
 
 import { ShoppingCartProvider } from './context/ShoppingCartContext';
 
@@ -23,7 +24,8 @@ function App() {
                         <Route path="/watches" element={<WatchesPage />} />
                         <Route path="/cart" element={<ShoppingCartPage />} />
                         <Route path="/product/:id" element={<ProductPage />} />
-                    </Routes>
+                        <Route path="/categories/:categoryId" element={<CategoryWatchesPage />} />
+                        </Routes>
                 </Router>
             </ShoppingCartProvider>
         </div>
