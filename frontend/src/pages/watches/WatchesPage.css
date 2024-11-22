@@ -1,5 +1,5 @@
 .watches-page-container {
-    margin-top: 120px;
+    margin-top: 3000px;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -50,4 +50,31 @@
     .watches-grid {
         grid-template-columns: 1fr;
     }
+}
+
+.sort-dropdown {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.sort-dropdown label {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+.sort-dropdown select {
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.sort-dropdown select:focus {
+    border-color: #555;
 }
