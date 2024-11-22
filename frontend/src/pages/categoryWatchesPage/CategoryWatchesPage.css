@@ -1,6 +1,6 @@
 /* Main container with padding to avoid header overlap */
 .category-watches-page {
-    padding-top: 520px; /* Compensates for header height */
+    padding-top: 550px; /* Compensates for header height */
     padding-bottom: 20px;
     min-height: 100vh;
     background-color: #f8f9fa; /* Light background for better contrast */
@@ -96,4 +96,32 @@
     .watch-card {
         max-width: 100%;
     }
+}
+
+.sort-dropdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.sort-dropdown label {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+.sort-dropdown select {
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.sort-dropdown select:focus {
+    border-color: #555;
 }

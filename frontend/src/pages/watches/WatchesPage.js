@@ -10,6 +10,7 @@ function WatchesPage() {
     const [watches, setWatches] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [sortOption, setSortOption] = useState(''); // State for selected sort option
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -20,9 +21,17 @@ function WatchesPage() {
         const fetchWatches = async () => {
             try {
                 setLoading(true);
+
                 let url = 'http://localhost:8000/watches';
-                
-                if (searchQuery.trim()) {
+
+                // Adjust URL based on sorting option
+                if (sortOption === 'price_asc') {
+                    url = 'http://localhost:8000/watches/filter?sort_by_price=asc';
+                } else if (sortOption === 'price_desc') {
+                    url = 'http://localhost:8000/watches/filter?sort_by_price=desc';
+                } else if (sortOption === 'popularity') {
+                    url = 'http://localhost:8000/watches/popular?sort_by=desc';
+                } else if (searchQuery.trim()) {
                     url += `/search?query=${encodeURIComponent(searchQuery.trim())}`;
                 }
 
@@ -30,13 +39,13 @@ function WatchesPage() {
                 if (!response.ok) {
                     throw new Error('Failed to fetch watches');
                 }
-                
+
                 const data = await response.json();
                 const watchesWithIds = data.map(watch => ({
                     ...watch,
-                    id: watch.watch_id
+                    id: watch.watch_id,
                 }));
-                
+
                 setWatches(watchesWithIds);
             } catch (err) {
                 console.error('Fetch error:', err);
@@ -47,10 +56,14 @@ function WatchesPage() {
         };
 
         fetchWatches();
-    }, [searchQuery]);
+    }, [sortOption, searchQuery]); // Refetch data when sorting option or search query changes
 
     const handleWatchClick = (id) => {
         navigate(`/productpage/${id}`);
+    };
+
+    const handleSortChange = (e) => {
+        setSortOption(e.target.value); // Update the selected sort option
     };
 
     if (loading) return <LoadingSpinner />;
@@ -63,6 +76,15 @@ function WatchesPage() {
                 {searchQuery && (
                     <h2>Search Results for "{searchQuery}"</h2>
                 )}
+                <div className="sort-dropdown">
+                    <label htmlFor="sort">Sort By:</label>
+                    <select id="sort" value={sortOption} onChange={handleSortChange}>
+                        <option value="">None</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="popularity">Popularity</option>
+                    </select>
+                </div>
                 <div className="watches-grid">
                     {watches.length > 0 ? (
                         watches.map((watch) => (
@@ -74,10 +96,9 @@ function WatchesPage() {
                         ))
                     ) : (
                         <p className="no-results">
-                            {searchQuery 
+                            {searchQuery
                                 ? `No watches found matching "${searchQuery}"`
-                                : "No watches available"
-                            }
+                                : 'No watches available'}
                         </p>
                     )}
                 </div>
