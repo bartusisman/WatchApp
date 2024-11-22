@@ -1,15 +1,6 @@
 version: '3.8'
 
 services:
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-
   backend:
     build:
       context: ./backend
@@ -35,57 +26,10 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U orkun -d WatchApp"]
       interval: 5s
       timeout: 5s
       retries: 5
 
 volumes:
   postgres_data:
-
-
-#THIS IS HOW IT SHOULD BE
-# version: '3.8'
-
-# services:
-#   frontend:
-#     build:
-#       context: ./frontend
-#       dockerfile: Dockerfile
-#     ports:
-#       - "3000:80"
-#     depends_on:
-#       - backend
-
-#   backend:
-#     build:
-#       context: ./backend
-#       dockerfile: DockerFile
-#     ports:
-#       - "8000:8000"
-#     volumes:
-#       - ./backend:/app
-#     environment:
-#       - DATABASE_URL=postgresql://orkun:orkunorkun@db:5432/WatchApp
-#     depends_on:
-#       db:
-#         condition: service_healthy
-
-#   db:
-#     image: postgres:13
-#     environment:
-#       - POSTGRES_USER=orkun
-#       - POSTGRES_PASSWORD=orkunorkun
-#       - POSTGRES_DB=WatchApp
-#     ports:
-#       - "5432:5432"
-#     volumes:
-#       - postgres_data:/var/lib/postgresql/data
-#     healthcheck:
-#       test: ["CMD-SHELL", "pg_isready -U orkun -d WatchApp"]
-#       interval: 5s
-#       timeout: 5s
-#       retries: 5
-
-# volumes:
-#   postgres_data:
