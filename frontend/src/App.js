@@ -8,6 +8,7 @@ import ProductPage from './pages/productPage/ProductPage';
 import ShoppingCartPage from './pages/shoppingCartPage/ShoppingCartPage';
 import WatchesPage from './pages/watches/WatchesPage';
 import MockPayment from './pages/MockPayment/mockPayment';
+import CategoryWatchesPage from './pages/categoryWatchesPage/CategoryWatchesPage';
 import { ShoppingCartProvider } from './context/ShoppingCartContext';
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
                         <Route path="/productpage/:watchId" element={<ProductPage />} />
                         <Route path="/watches" element={<WatchesPage />} />
                         <Route path="/cart" element={<ShoppingCartPage />} />
+                        <Route path="/categories/:categoryId" element={<CategoryWatchesPage />} />
                         <Route path="/product/:id" element={<ProductPage />} />
                         <Route path="/mockPayment" element={<MockPayment />} />
                     </Routes>              
