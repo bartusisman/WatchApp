@@ -115,7 +115,7 @@ function ProductPage() {
     };
 
     const isInCart = () => {
-        return cart.some(item => item.watch_id === watchId);
+        return cart.some(item => item.watch_id.toString() === watchId.toString());
     };
 
     if (loading) return <LoadingSpinner />;

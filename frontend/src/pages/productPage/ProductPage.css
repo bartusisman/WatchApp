@@ -168,10 +168,12 @@
 
 .make-offer-button.in-cart {
     background-color: #95a5a6;
+    border: none;
 }
 
 .make-offer-button.in-cart:hover {
     background-color: #7f8c8d;
+    transform: translateY(-2px);
 }
 
 .make-offer-button:disabled {
