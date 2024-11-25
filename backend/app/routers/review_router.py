@@ -4,7 +4,7 @@ from typing import List
 from app.models.review import Review
 from app.models.watch import Watch
 from app.models.user import AppUser
-from app.schemas.review import ReviewBase, ReviewCreate
+from app.schemas.review import ReviewBase, ReviewCreate, ReviewResponse 
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user  # Adjust path to match your project structure
 
@@ -12,7 +12,7 @@ from app.auth.jwt_auth import get_current_user  # Adjust path to match your proj
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
 # 1. Get all reviews for a specific watch_id
-@router.get("/watch/{watch_id}", response_model=List[ReviewBase])
+@router.get("/watch/{watch_id}", response_model=List[ReviewResponse])
 def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
     try:
         reviews = db.query(Review).filter(Review.watch_id == watch_id).all()

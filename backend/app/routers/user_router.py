@@ -47,6 +47,29 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error"
         )
+    
+@router.get("/{user_id}", response_model=UserResponse)  # Get user by ID
+def get_user(user_id: int, db: Session = Depends(get_db)):
+    try:
+        # Query the user by ID
+        db_user = db.query(AppUser).filter(AppUser.user_id == user_id).first()
+
+        if not db_user:
+            logger.warning("User retrieval failed: User ID %s not found", user_id)
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+
+        logger.info("User ID %s successfully retrieved", user_id)
+        return db_user
+
+    except Exception as e:
+        logger.error("Error retrieving user ID %s: %s", user_id, str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
 
 @router.post("/login")  # Login
 def login(user: UserLogin, db: Session = Depends(get_db)):
