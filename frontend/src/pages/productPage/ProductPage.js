@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import './ProductPage.css';
-import WatchDetails from './components/WatchDetails/WatchDetails';
 import Header from '../../components/common/Header/Header';
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage/ErrorMessage';
@@ -11,22 +10,22 @@ import StockDisplay from './components/StockDisplay/StockDisplay';
 import { useShoppingCart } from '../../context/ShoppingCartContext';
 import Reviews from './components/Reviews/Reviews';
 
-
 function ProductPage() {
     const { watchId } = useParams();
     const navigate = useNavigate();
     const { addToCart } = useShoppingCart();
-
+    
+    // Initialize watch state with proper types
     const [watch, setWatch] = useState({
-        model: null,
-        reference_number: null,
-        case_material: null,
-        dial_color: null,
-        year: null,
-        description: null,
-        price: null,
-        warranty_status: null,
-        distributor: null,
+        model: '',
+        reference_number: '',
+        case_material: '',
+        dial_color: '',
+        year: '',
+        description: '',
+        price: 0,
+        warranty_status: '',
+        distributor: '',
         image_data: null,
         stock: 0,
     });
@@ -44,7 +43,7 @@ function ProductPage() {
                         dial_color: "Black",
                         year: 2024,
                         description: "This is a test watch description",
-                        price: "1000",
+                        price: 1000, // Changed from string to number
                         warranty_status: "Under Warranty",
                         distributor: "Official Dealer",
                         image_data: null,
@@ -56,23 +55,17 @@ function ProductPage() {
                         throw new Error(`Failed to fetch watch (Status: ${response.status})`);
                     }
                     const data = await response.json();
-                    console.log('Fetched watch data:', data);
-                    setWatch(data);
+                    // Ensure price is a number
+                    const parsedData = {
+                        ...data,
+                        price: parseFloat(data.price),
+                        stock: parseInt(data.stock, 10)
+                    };
+                    setWatch(parsedData);
                 }
             } catch (err) {
                 setError(err.message);
-                setWatch({
-                    model: null,
-                    reference_number: null,
-                    price: null,
-                    case_material: null,
-                    dial_color: null,
-                    year: null,
-                    warranty_status: null,
-                    description: null,
-                    image_data: "temp",
-                    stock: 0,
-                });
+                console.error('Error fetching watch:', err);
             } finally {
                 setLoading(false);
             }
@@ -83,6 +76,10 @@ function ProductPage() {
 
     const handleBuyNow = () => {
         const token = localStorage.getItem("token"); 
+        if (!watch.stock) {
+            alert("This item is out of stock!");
+            return;
+        }
         if (token) {
             navigate("/mockPayment"); 
         } else {
@@ -92,6 +89,30 @@ function ProductPage() {
         }
     };
     
+    const handleAddToCart = () => {
+        if (!watch.stock) {
+            alert("Sorry, this item is out of stock!");
+            return;
+        }
+
+        const cartItem = {
+            watch_id: watchId,
+            model: watch.model,
+            reference_number: watch.reference_number,
+            price: parseFloat(watch.price),
+            image_data: watch.image_data,
+            quantity: 1,
+            stock: watch.stock // Add stock information
+        };
+        
+        try {
+            addToCart(cartItem);
+            alert('Item added to cart successfully!');
+        } catch (error) {
+            console.error('Error adding item to cart:', error);
+            alert('Failed to add item to cart. Please try again.');
+        }
+    };
 
     if (loading) return <LoadingSpinner />;
     if (error) return <ErrorMessage message={error} />;
@@ -103,67 +124,73 @@ function ProductPage() {
                 <div className="product-left">
                     <div className="image-container">
                         <img 
-                            src={watch?.image_data ? base64ToImageUrl(watch.image_data) : PLACEHOLDER_WATCH_IMAGE} 
-                            alt={watch?.model || "Watch"} 
+                            src={watch.image_data ? base64ToImageUrl(watch.image_data) : PLACEHOLDER_WATCH_IMAGE} 
+                            alt={watch.model || "Watch"} 
                             className="product-image"
                         />
                     </div>
-                    <StockDisplay stock={watch?.stock || 0} />
+                    <StockDisplay stock={watch.stock} />
                     <div className="product-description">
                         <h3>Description</h3>
-                        <p>{watch?.description || "temp"}</p>
+                        <p>{watch.description || "No description available"}</p>
                     </div>
                 </div>
                 <div className="product-right">
                     <div className="product-header">
-                        <h1>{watch?.model || "temp"}</h1>
-                        <p className="reference">Ref. {watch?.reference_number || "temp"}</p>
+                        <h1>{watch.model || "Unknown Model"}</h1>
+                        <p className="reference">Ref. {watch.reference_number || "N/A"}</p>
                     </div>
 
                     <div className="product-price">
-                        <h2>{watch?.price || "temp"} TL</h2>
+                        <h2>{watch.price?.toLocaleString() || 0} TL</h2>
                     </div>
 
                     <div className="product-details">
                         <div className="detail-row">
                             <span className="detail-label">Distributor</span>
-                            <span className="detail-value">{watch?.distributor || "temp"}</span>
+                            <span className="detail-value">{watch.distributor || "N/A"}</span>
                         </div>
                         <div className="detail-row">
                             <span className="detail-label">Case Material</span>
-                            <span className="detail-value">{watch?.case_material || "temp"}</span>
+                            <span className="detail-value">{watch.case_material || "N/A"}</span>
                         </div>
                         <div className="detail-row">
                             <span className="detail-label">Dial Color</span>
-                            <span className="detail-value">{watch?.dial_color || "temp"}</span>
+                            <span className="detail-value">{watch.dial_color || "N/A"}</span>
                         </div>
                         <div className="detail-row">
                             <span className="detail-label">Year</span>
-                            <span className="detail-value">{watch?.year || "temp"}</span>
+                            <span className="detail-value">{watch.year || "N/A"}</span>
                         </div>
                         <div className="detail-row">
                             <span className="detail-label">Warranty Status</span>
-                            <span className="detail-value">{watch?.warranty_status || "temp"}</span>
+                            <span className="detail-value">{watch.warranty_status || "N/A"}</span>
                         </div>
                     </div>
 
                     <div className="product-actions">
-                        <button className="buy-button" onClick={handleBuyNow}>
+                        <button 
+                            className="buy-button" 
+                            onClick={handleBuyNow}
+                            disabled={!watch.stock}
+                        >
                             <img src="/images/mainPage/cashIcon.png" alt="Cash" className="button-icon" />
                             <span>Buy Now</span>
                         </button>
-                        <button className="make-offer-button">
+                        <button 
+                            className="make-offer-button" 
+                            onClick={handleAddToCart}
+                            disabled={!watch.stock}
+                        >
                             <img src="/images/mainPage/cartPic.png" alt="Cart" className="button-icon" />
                             <span>Add to Cart</span>
                         </button>
                     </div>
                 </div>
             </div>
-            {/* Reviews Bölümü */}
-        <div className="reviews-section">
-            <Reviews watchId={watchId} />
-        </div>
-
+            <div className="reviews-section">
+                <Reviews watchId={watchId} />
+            </div>
         </div>
     );
 }

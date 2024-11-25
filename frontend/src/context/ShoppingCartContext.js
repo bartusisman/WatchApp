@@ -15,15 +15,42 @@ export const ShoppingCartProvider = ({ children }) => {
     }, [cart]);
 
     const addToCart = (product) => {
-        setCart((prevCart) => [...prevCart, product]);
+        setCart((prevCart) => {
+            const existingItem = prevCart.find(item => item.watch_id === product.watch_id);
+            
+            if (existingItem) {
+                // If item exists, increase quantity
+                return prevCart.map(item =>
+                    item.watch_id === product.watch_id
+                        ? { ...item, quantity: (item.quantity || 1) + 1 }
+                        : item
+                );
+            }
+            // If item doesn't exist, add new item with quantity 1
+            return [...prevCart, { ...product, quantity: 1 }];
+        });
     };
 
     const clearCart = () => {
         setCart([]);
     };
 
+    const updateItemQuantity = (watchId, quantity) => {
+        setCart(prevCart => 
+            prevCart.map(item => 
+                item.watch_id === watchId 
+                    ? { ...item, quantity } 
+                    : item
+            )
+        );
+    };
+
+    const removeFromCart = (watchId) => {
+        setCart(prevCart => prevCart.filter(item => item.watch_id !== watchId));
+    };
+
     return (
-        <ShoppingCartContext.Provider value={{ cart, addToCart, clearCart }}>
+        <ShoppingCartContext.Provider value={{ cart, addToCart, clearCart, updateItemQuantity, removeFromCart }}>
             {children}
         </ShoppingCartContext.Provider>
     );

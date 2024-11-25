@@ -2,16 +2,20 @@ import React, { useState } from 'react';
 import { useShoppingCart } from '../../context/ShoppingCartContext';
 import './ShoppingCartPage.css';
 import Header from '../../components/common/Header/Header';
+import CartItem from './components/cartItem';
 import MockPayment from '../MockPayment/mockPayment';
-import { base64ToImageUrl } from '../../utilities/imageUtils';
-import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
 
 const ShoppingCartPage = () => {
     const { cart, clearCart } = useShoppingCart();
     const [showPayment, setShowPayment] = useState(false);
 
+    const calculateTotal = () => {
+        return cart.reduce((total, item) => total + (item.price * (item.quantity || 1)), 0);
+    };
+
     const handlePaymentSuccess = () => {
         alert("Payment completed successfully!");
+        clearCart();
         setShowPayment(false);
     };
 
@@ -19,46 +23,39 @@ const ShoppingCartPage = () => {
         <div className="shopping-cart-page">
             <Header />
             <div className="shopping-cart-container">
-                <h1>Your Shopping Cart</h1>
+                <h1>Shopping Cart</h1>
                 {cart.length === 0 ? (
                     <p className="empty-cart">Your cart is empty. Add some items!</p>
                 ) : (
                     <>
-                        <div className="cart-items-grid">
-                            {cart.map((item, index) => (
-                                <div key={index} className="cart-item-card">
-                                    <div className="cart-item-image-container">
-                                        <img
-                                            src={item.image_data ? base64ToImageUrl(item.image_data) : PLACEHOLDER_WATCH_IMAGE}
-                                            alt={item.model || "Item"}
-                                            className="cart-item-image"
-                                        />
-                                    </div>
-                                    <div className="cart-item-info">
-                                        <h3 className="cart-item-title">{item.model}</h3>
-                                        <p className="cart-item-price">Price: {item.price} TL</p>
-                                        <p className="cart-item-quantity">Quantity: 1</p>
-                                    </div>
-                                </div>
+                        <div className="cart-items-list">
+                            {cart.map((item) => (
+                                <CartItem key={item.watch_id} item={item} />
                             ))}
                         </div>
-                        <div className="cart-actions">
-                            {!showPayment && (
-                                <>
-                                    <button
-                                        className="proceed-payment-button"
-                                        onClick={() => setShowPayment(true)}
-                                    >
-                                        Proceed to Payment
-                                    </button>
-                                    <button
-                                        className="clear-cart-button"
-                                        onClick={clearCart}
-                                    >
-                                        Clear Cart
-                                    </button>
-                                </>
-                            )}
+                        <div className="cart-summary">
+                            <div className="cart-total">
+                                <span>Total:</span>
+                                <span>{calculateTotal().toLocaleString()} TL</span>
+                            </div>
+                            <div className="cart-actions">
+                                {!showPayment && (
+                                    <>
+                                        <button
+                                            className="proceed-payment-button"
+                                            onClick={() => setShowPayment(true)}
+                                        >
+                                            Proceed to Payment
+                                        </button>
+                                        <button
+                                            className="clear-cart-button"
+                                            onClick={clearCart}
+                                        >
+                                            Clear Cart
+                                        </button>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </>
                 )}
