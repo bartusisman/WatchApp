@@ -13,7 +13,7 @@ import Reviews from './components/Reviews/Reviews';
 function ProductPage() {
     const { watchId } = useParams();
     const navigate = useNavigate();
-    const { addToCart } = useShoppingCart();
+    const { addToCart, cart } = useShoppingCart();
     
     // Initialize watch state with proper types
     const [watch, setWatch] = useState({
@@ -102,7 +102,7 @@ function ProductPage() {
             price: parseFloat(watch.price),
             image_data: watch.image_data,
             quantity: 1,
-            stock: watch.stock // Add stock information
+            stock: watch.stock
         };
         
         try {
@@ -112,6 +112,10 @@ function ProductPage() {
             console.error('Error adding item to cart:', error);
             alert('Failed to add item to cart. Please try again.');
         }
+    };
+
+    const isInCart = () => {
+        return cart.some(item => item.watch_id === watchId);
     };
 
     if (loading) return <LoadingSpinner />;
@@ -178,12 +182,12 @@ function ProductPage() {
                             <span>Buy Now</span>
                         </button>
                         <button 
-                            className="make-offer-button" 
-                            onClick={handleAddToCart}
+                            className={`make-offer-button ${isInCart() ? 'in-cart' : ''}`}
+                            onClick={() => isInCart() ? navigate('/cart') : handleAddToCart()}
                             disabled={!watch.stock}
                         >
                             <img src="/images/mainPage/cartPic.png" alt="Cart" className="button-icon" />
-                            <span>Add to Cart</span>
+                            <span>{isInCart() ? 'View in Cart' : 'Add to Cart'}</span>
                         </button>
                     </div>
                 </div>

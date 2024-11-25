@@ -50,7 +50,13 @@ export const ShoppingCartProvider = ({ children }) => {
     };
 
     return (
-        <ShoppingCartContext.Provider value={{ cart, addToCart, clearCart, updateItemQuantity, removeFromCart }}>
+        <ShoppingCartContext.Provider value={{
+            cart,
+            addToCart,
+            clearCart,
+            updateItemQuantity,
+            removeFromCart
+        }}>
             {children}
         </ShoppingCartContext.Provider>
     );
