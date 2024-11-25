@@ -9,6 +9,8 @@ import { base64ToImageUrl } from '../../utilities/imageUtils';
 import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
 import StockDisplay from './components/StockDisplay/StockDisplay';
 import { useShoppingCart } from '../../context/ShoppingCartContext';
+import Reviews from './components/Reviews/Reviews';
+
 
 function ProductPage() {
     const { watchId } = useParams();
@@ -157,8 +159,14 @@ function ProductPage() {
                     </div>
                 </div>
             </div>
+            {/* Reviews Bölümü */}
+        <div className="reviews-section">
+            <Reviews watchId={watchId} />
+        </div>
+
         </div>
     );
 }
 
 export default ProductPage;
+
