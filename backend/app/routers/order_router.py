@@ -3,15 +3,106 @@ from sqlalchemy.orm import Session
 from app.models.order import Order, OrderItem
 from app.models.basket import Basket, BasketItem
 from app.models.watch import Watch
+from app.models.user import AppUser
 from app.schemas.order import OrderCreate, OrderResponse
 from app.core.database import get_db
+from app.auth.jwt_auth import get_current_user
 from typing import List
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.mime.application import MIMEApplication
+from reportlab.pdfgen import canvas
+import io
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
+def generate_invoice_pdf(order: OrderResponse) -> bytes:
+    """
+    Generates a PDF invoice for the given order.
+
+    Parameters:
+        order (OrderResponse): The order object containing order details.
+
+    Returns:
+        bytes: PDF content as a byte stream.
+    """
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer)
+    pdf.setFont("Helvetica", 12)
+
+    # Invoice Header
+    pdf.drawString(50, 800, f"Invoice for Order #{order.order_id}")
+    pdf.drawString(50, 780, f"User ID: {order.user_id}")
+    pdf.drawString(50, 760, f"Total Price: ${order.total_price:.2f}")
+    pdf.drawString(50, 740, f"Status: {order.status}")
+    pdf.drawString(50, 720, "Items:")
+
+    # Invoice Items
+    y_position = 700
+    for item in order.items:
+        pdf.drawString(
+            50, y_position,
+            f"Watch ID: {item.watch_id}, Quantity: {item.quantity}, Price: ${item.price:.2f}"
+        )
+        y_position -= 20
+
+    # Footer
+    pdf.drawString(50, y_position - 20, "Thank you for shopping with us!")
+
+    pdf.save()
+    buffer.seek(0)
+    return buffer.read()
+
+def send_invoice_email(order: Order, user_email: str):
+    """
+    Sends an invoice to the user's email address.
+    """
+    # SMTP Configuration
+    smtp_server = "smtp.gmail.com"
+    smtp_port = 587
+    sender_email = "watchapp308@gmail.com"
+    sender_password = "bvzj mtws qvxm tsnz"  # Use an app-specific password or secure alternative
+
+    # Email Content
+    subject = f"Invoice for Order #{order.order_id}"
+    body = f"""
+    Dear Customer,
+
+    Thank you for your order! Here are the details of your purchase:
+
+    Order ID: {order.order_id}
+    Total Price: ${order.total_price:.2f}
+    Status: {order.status}
+
+    Items:
+    """
+    for item in order.items:
+        body += f"- Watch ID: {item.watch_id}, Quantity: {item.quantity}, Price: ${item.price:.2f}\n"
+
+    body += "\nThank you for shopping with us!"
+
+    # Build the email
+    msg = MIMEMultipart()
+    msg["From"] = sender_email
+    msg["To"] = user_email
+    msg["Subject"] = subject
+    msg.attach(MIMEText(body, "plain"))
+
+    # Attach a PDF invoice
+    pdf_content = generate_invoice_pdf(order)
+    attachment = MIMEApplication(pdf_content, _subtype="pdf")
+    attachment.add_header("Content-Disposition", "attachment", filename=f"Invoice_{order.order_id}.pdf")
+    msg.attach(attachment)
+
+    # Send the email
+    with smtplib.SMTP(smtp_server, smtp_port) as server:
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, user_email, msg.as_string())
 
 @router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
-def create_order(order_data: OrderCreate, db: Session = Depends(get_db)):
+def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
     """
     Create an order from the given basket. Reduce stock and delete the basket.
     """
@@ -59,6 +150,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db)):
         # Commit transaction
         db.commit()
         db.refresh(order)  # Refresh to include all relationships
+        send_invoice_email(order, current_user.email)
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -105,3 +197,39 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     return order
+
+'''
+@router.post("/", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED)
+def create_transaction(transaction: TransactionCreate, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
+    """
+    Create a transaction for a watch. Updates watch status and sends confirmation email.
+    """
+    try:
+        db_watch = db.query(Watch).filter(Watch.watch_id == transaction.watch_id).first()
+        if not db_watch or db_watch.user_id == current_user.user_id:
+            logger.warning("Transaction creation failed: Invalid watch ID %s or self-purchase attempt", transaction.watch_id)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot purchase this watch")
+
+        db_transaction = Transaction(
+            amount=transaction.amount,
+            buyer_id=current_user.user_id,
+            seller_id=db_watch.user_id,
+            watch_id=transaction.watch_id,
+            payment_status=transaction.payment_status
+        )
+        db.add(db_transaction)
+        db_watch.status_id = 2  # Assuming 2 indicates "sold"
+        db.commit()
+        db.refresh(db_transaction)
+
+        # Convert the transaction to a response model
+        transaction_response = TransactionResponse(
+            transaction_id=db_transaction.transaction_id,
+            transaction_date=db_transaction.transaction_date,
+            buyer_id=db_transaction.buyer_id,
+            seller_id=db_transaction.seller_id,
+            watch_id=db_transaction.watch_id,
+            amount=float(db_transaction.amount),
+            payment_status=db_transaction.payment_status
+        )
+'''
