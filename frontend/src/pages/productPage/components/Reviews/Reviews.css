@@ -63,13 +63,5 @@
   .star.filled {
     color: #f5c518; /* Sarı renk */
   }
-  .toggle-form-symbol {
-    margin-left: 10px;
-    font-weight: bold;
-    width: 200%;
-  }
-  .toggle-form-symbol:hover {
-    color: #00b33c;
-  }
   
   
