@@ -5,6 +5,7 @@ const Reviews = ({ watchId }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newReview, setNewReview] = useState({ rating: "", comment: "" });
+  const [showForm, setShowForm] = useState(false); // State to toggle review form visibility
 
   const isLoggedIn = localStorage.getItem("token"); // Kullanıcının giriş yapıp yapmadığını kontrol et
   const loggedInUsername = localStorage.getItem("username"); // Giriş yapan kullanıcının adını al
@@ -17,7 +18,7 @@ const Reviews = ({ watchId }) => {
           throw new Error("Failed to fetch reviews");
         }
         const data = await response.json();
-        setReviews(data); // Gelen verileri `reviews` state'ine aktar
+        setReviews(data); // Gelen verileri reviews state'ine aktar
       } catch (err) {
         console.error(err.message);
       } finally {
@@ -56,6 +57,7 @@ const Reviews = ({ watchId }) => {
       const addedReview = await response.json();
       setReviews((prevReviews) => [...prevReviews, addedReview]);
       setNewReview({ rating: "", comment: "" }); // Formu temizle
+      setShowForm(false); // Formu kapat
     } catch (err) {
       console.error(err.message);
     }
@@ -129,26 +131,39 @@ const Reviews = ({ watchId }) => {
 
       {/* Yorum Ekleme Formu */}
       {isLoggedIn && (
-        <div className="review-form">
-          <h4>Add a Review</h4>
-          <label>
-            Rating:
-            <input
-              type="number"
-              min="1"
-              max="5"
-              value={newReview.rating}
-              onChange={(e) => setNewReview({ ...newReview, rating: e.target.value })}
-            />
-          </label>
-          <label>
-            Comment:
-            <textarea
-              value={newReview.comment}
-              onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
-            ></textarea>
-          </label>
-          <button onClick={handleAddReview}>Submit Review</button>
+        <div>
+          <h4>
+            Add a Review{" "}
+            <span
+              className="toggle-form-symbol"
+              
+              onClick={() => setShowForm((prev) => !prev)}
+            >
+              {showForm ? "-" : "+"}
+            </span>
+          </h4>
+          {showForm && (
+            <div className="review-form">
+              <label>
+                Rating:
+                <input
+                  type="number"
+                  min="1"
+                  max="5"
+                  value={newReview.rating}
+                  onChange={(e) => setNewReview({ ...newReview, rating: e.target.value })}
+                />
+              </label>
+              <label>
+                Comment:
+                <textarea
+                  value={newReview.comment}
+                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                ></textarea>
+              </label>
+              <button onClick={handleAddReview}>Submit Review</button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -156,4 +171,3 @@ const Reviews = ({ watchId }) => {
 };
 
 export default Reviews;
-
