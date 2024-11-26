@@ -87,7 +87,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         # Generate an access token if credentials are correct
         token = create_access_token(data={"sub": db_user.username})
         logger.info("User %s successfully logged in", db_user.username)
-        return {"access_token": token, "token_type": "bearer", "user": {"username": db_user.username, "email": db_user.email}}
+        return {"access_token": token, "token_type": "bearer","user_id":{db_user.user_id}, "user": {"username": db_user.username, "email": db_user.email}}
 
     except HTTPException as e:
         # If an HTTPException is raised, pass it through
