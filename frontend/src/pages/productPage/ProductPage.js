@@ -31,6 +31,7 @@ function ProductPage() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
 
     useEffect(() => {
         const fetchWatch = async () => {
@@ -72,6 +73,21 @@ function ProductPage() {
         };
 
         fetchWatch();
+    }, [watchId]);
+
+    useEffect(() => {
+        const fetchBrandInfo = async () => {
+            try {
+                const response = await fetch(`http://localhost:8000/watches/getBrandAndModel/${watchId}`);
+                if (!response.ok) throw new Error('Failed to fetch brand info');
+                const data = await response.json();
+                setBrandInfo(data);
+            } catch (error) {
+                console.error('Error fetching brand info:', error);
+            }
+        };
+
+        fetchBrandInfo();
     }, [watchId]);
 
     const handleBuyNow = () => {
@@ -157,6 +173,7 @@ function ProductPage() {
                     </div>
                     <div className="product-right">
                         <div className="product-header">
+                            <span className="brand-name">{brandInfo.brand}</span>
                             <h1>{watch.model || "Unknown Model"}</h1>
                             <p className="reference">Ref. {watch.reference_number || "N/A"}</p>
                         </div>

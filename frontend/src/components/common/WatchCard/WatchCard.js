@@ -1,11 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './WatchCard.css';
 import { base64ToImageUrl } from '../../../utilities/imageUtils';
 import { PLACEHOLDER_WATCH_IMAGE } from '../../../constants/images';
 
 function WatchCard({ watch, onClick }) {
+    const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
+
+    useEffect(() => {
+        const fetchBrandInfo = async () => {
+            try {
+                const response = await fetch(`http://localhost:8000/watches/getBrandAndModel/${watch.watch_id}`);
+                if (!response.ok) throw new Error('Failed to fetch brand info');
+                const data = await response.json();
+                setBrandInfo(data);
+            } catch (error) {
+                console.error('Error fetching brand info:', error);
+            }
+        };
+
+        fetchBrandInfo();
+    }, [watch.watch_id]);
+
     const handleClick = () => {
-        console.log('Watch data in click:', watch);
         const watchId = watch.watch_id;
         if (watchId) {
             onClick(watchId);
@@ -32,8 +48,11 @@ function WatchCard({ watch, onClick }) {
                 </button>
             </div>
             <div className="watch-info">
-                <h3 className="watch-model">{watch.model}</h3>
-                <p className="watch-reference">Ref. {watch.reference_number}</p>
+                <div className="watch-header">
+                    <h3 className="watch-model">{watch.model}</h3>
+                    <span className="watch-brand">{brandInfo.brand}</span>
+                    <p className="watch-reference">Ref. {watch.reference_number}</p>
+                </div>
                 <div className="watch-price-container">
                     <span className="watch-price">{watch.price} TL</span>
                     <span className="shipping-info">

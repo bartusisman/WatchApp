@@ -68,24 +68,47 @@
     box-sizing: border-box;
 }
 
+.watch-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
 .watch-model {
     font-size: 16px;
     line-height: 1.2;
-    max-height: 38px;
+    margin: 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.watch-brand {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .watch-reference {
-    font-size: 14px;
+    font-size: 13px;
+    color: #888;
+    margin: 4px 0 0 0;
 }
 
 .watch-price-container {
+    margin-top: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
 }
 
 .watch-price {
-    font-size: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #2ecc71;
 }
 
 .shipping-info {

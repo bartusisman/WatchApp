@@ -120,17 +120,29 @@
 /* Product Details Styling */
 .product-header {
     margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.brand-name {
+    font-size: 18px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
 }
 
 .product-header h1 {
-    font-size: 2rem;
+    font-size: 28px;
+    margin: 0;
     color: #333;
-    margin-bottom: 8px;
+    line-height: 1.2;
 }
 
 .reference {
     color: #666;
-    font-size: 1rem;
+    font-size: 14px;
 }
 
 .product-price {
@@ -193,15 +205,19 @@
     gap: 10px;
     transition: all 0.2s ease;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.buy-button {
     background-color: #2ecc71;
     color: white;
 }
 
-.buy-button:hover {
+.buy-button:hover:not(:disabled) {
     background-color: #27ae60;
+}
+
+.buy-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .make-offer-button {
@@ -227,6 +243,9 @@
 .make-offer-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    background-color: #95a5a6;
 }
 
 .button-icon {
