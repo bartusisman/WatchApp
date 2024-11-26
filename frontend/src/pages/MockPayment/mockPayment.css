@@ -2,14 +2,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-color: #f8f9fa;
+    min-height: 600px;
+    background-color: #f9f9f9;
     margin: 0;
     padding: 20px;
 }
 
 .payment-card {
     width: 420px;
+    min-width: 320px;
     padding: 30px;
     border-radius: 12px;
     background-color: white;
@@ -25,7 +26,7 @@
 }
 
 .payment-header h1 {
-    font-size: 1.8rem;
+    font-size: 24px;
     font-weight: bold;
     color: #333;
     margin: 0;
@@ -35,7 +36,7 @@
     background: none;
     border: none;
     color: #ff5a5f;
-    font-size: 1rem;
+    font-size: 16px;
     cursor: pointer;
     font-weight: bold;
 }
@@ -52,7 +53,7 @@
 }
 
 .payment-title h2 {
-    font-size: 1.5rem;
+    font-size: 20px;
     font-weight: bold;
     color: #333;
 }
@@ -61,7 +62,7 @@
     color: red;
     text-align: center;
     margin-bottom: 10px;
-    font-size: 0.9rem;
+    font-size: 14px;
 }
 
 .payment-form-group {
@@ -69,7 +70,7 @@
 }
 
 .payment-form-group label {
-    font-size: 1rem;
+    font-size: 16px;
     font-weight: 600;
     margin-bottom: 5px;
     display: block;
@@ -81,7 +82,8 @@
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
-    font-size: 1rem;
+    font-size: 16px;
+    height: 40px;
     box-sizing: border-box;
 }
 
@@ -93,7 +95,8 @@
 
 .card-icons img {
     width: 30px;
-    height: auto;
+    height: 20px;
+    object-fit: contain;
 }
 
 .payment-row {
@@ -111,38 +114,40 @@
     padding: 12px;
     background-color: #4caf50;
     color: white;
-    font-size: 1rem;
+    font-size: 16px;
     font-weight: bold;
     border: none;
     border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.3s ease;
+    height: 44px;
 }
 
 .payment-submit-button:hover {
     background-color: #45a049;
 }
 
-@media (max-width: 480px) {
+@media screen and (max-width: 48em) {
     .payment-card {
         width: 100%;
         padding: 20px;
     }
 
     .payment-header h1 {
-        font-size: 1.5rem;
+        font-size: 20px;
     }
 
     .payment-title h2 {
-        font-size: 1.2rem;
+        font-size: 18px;
     }
 
     .payment-form-group input {
-        font-size: 0.9rem;
+        font-size: 14px;
+        height: 36px;
     }
 
     .payment-submit-button {
-        font-size: 0.9rem;
-        padding: 10px;
+        font-size: 14px;
+        height: 40px;
     }
 }

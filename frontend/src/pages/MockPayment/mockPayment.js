@@ -49,6 +49,23 @@ function MockPayment() {
         navigate("/");
     };
 
+    const handleCardNumberInput = (e) => {
+        const value = e.target.value.replace(/\D/g, '');
+        if (value.length <= 11) {
+            setCardNumber(value);
+        }
+    };
+
+    const handleExpiryDate = (e) => {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        if (value.length <= 5) {
+            setExpiryDate(value);
+        }
+    };
+
     return (
         <div className="payment-container">
             <div className="payment-card">
@@ -76,7 +93,7 @@ function MockPayment() {
                         <input
                             type="text"
                             value={cardNumber}
-                            onChange={(e) => setCardNumber(e.target.value)}
+                            onChange={handleCardNumberInput}
                             maxLength="11"
                             placeholder="1234 5678 901"
                             required
@@ -95,8 +112,9 @@ function MockPayment() {
                             <input
                                 type="text"
                                 value={expiryDate}
-                                onChange={(e) => setExpiryDate(e.target.value)}
+                                onChange={handleExpiryDate}
                                 placeholder="MM/YY"
+                                maxLength="5"
                                 required
                             />
                         </div>

@@ -157,7 +157,7 @@ const Reviews = ({ watchId }) => {
 
   return (
     <div className="reviews-container">
-      <h3>Customer Reviews</h3>
+      <h3 className="reviews-title">Customer Reviews</h3>
 
       {loading ? (
         <p>Loading reviews...</p>
@@ -172,7 +172,9 @@ const Reviews = ({ watchId }) => {
                 {new Date(review.created_at).toLocaleString()}
               </span>
             </div>
-            <div className="review-stars">{renderStars(review.rating)}</div>
+            <div className="star-rating-container">
+              {renderStars(review.rating)}
+            </div>
             <p className="review-comment">"{review.comment}"</p>
             <div className="review-details">
               {isLoggedIn && review.author === loggedInUsername && (
@@ -189,8 +191,8 @@ const Reviews = ({ watchId }) => {
       )}
 
       {isLoggedIn && (
-        <div>
-          <h4>
+        <div className="add-review-section">
+          <h4 className="add-review-title">
             Add a Review{" "}
             <span
               className="toggle-form-symbol"
@@ -203,7 +205,9 @@ const Reviews = ({ watchId }) => {
             <div className="review-form">
               <label>
                 Rating:
-                <div className="star-rating">{renderStarRatingInput()}</div>
+                <div className="star-rating-container">
+                  {renderStarRatingInput()}
+                </div>
               </label>
               <label>
                 Comment:
@@ -212,9 +216,16 @@ const Reviews = ({ watchId }) => {
                   onChange={(e) =>
                     setNewReview({ ...newReview, comment: e.target.value })
                   }
+                  placeholder="Write your review here..."
+                  className="review-textarea"
                 ></textarea>
               </label>
-              <button onClick={handleAddReview}>Submit Review</button>
+              <button 
+                className="submit-review-button"
+                onClick={handleAddReview}
+              >
+                Submit Review
+              </button>
             </div>
           )}
         </div>
