@@ -7,20 +7,21 @@ import CustomerReviews from './components/CustomerReviews/CustomerReviews';
 import Footer from './components/Footer/Footer';
 import './mainPage.css';
 
-function Main() {
-
+function MainPage() {
     return (
         <div className="main-container">
             <Header />
-            <main className="main-content">
-                <MainBanner />
-                <BrandGrid />
-                <FeaturedCollections />
-                <CustomerReviews />
-            </main>
-            <Footer />
+            <div className="scrollable-container">
+                <div className="content-wrapper">
+                    <MainBanner />
+                    <BrandGrid />
+                    <FeaturedCollections />
+                    <CustomerReviews />
+                    <Footer />
+                </div>
+            </div>
         </div>
     );
 }
 
-export default Main;
+export default MainPage;

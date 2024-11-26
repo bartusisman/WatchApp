@@ -3,11 +3,15 @@
     border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    height: 100%;
     display: flex;
     flex-direction: column;
+    width: 300px;
+    height: 400px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    margin-bottom: 24px;
 }
 
 .watch-card:hover {
@@ -17,19 +21,21 @@
 
 .watch-image-container {
     position: relative;
-    width: 100%;
-    padding-bottom: 100%;
+    width: 300px;
+    height: 240px;
     background-color: #f8f9fa;
+    flex-shrink: 0;
 }
 
 .watch-image {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
+    width: 300px;
+    height: 240px;
     object-fit: contain;
     padding: 16px;
+    box-sizing: border-box;
 }
 
 .favorite-button {
@@ -54,25 +60,22 @@
 }
 
 .watch-info {
-    padding: 20px;
-    flex-grow: 1;
+    padding: 16px;
+    height: 160px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    border-top: 1px solid #f0f0f0;
+    justify-content: space-between;
+    box-sizing: border-box;
 }
 
 .watch-model {
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
-    margin: 0;
+    font-size: 16px;
+    line-height: 1.2;
+    max-height: 38px;
 }
 
 .watch-reference {
     font-size: 14px;
-    color: #666;
-    margin: 0;
 }
 
 .watch-price-container {
@@ -83,12 +86,8 @@
 
 .watch-price {
     font-size: 20px;
-    font-weight: 600;
-    color: #333;
-    margin-top: auto;
 }
 
 .shipping-info {
     font-size: 12px;
-    color: #666;
 }

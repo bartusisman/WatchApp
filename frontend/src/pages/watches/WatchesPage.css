@@ -1,80 +1,103 @@
 .watches-page-container {
-    margin-top: 3000px;
-    padding: 20px;
+    min-height: 100vh;
+    background-color: #f9f9f9;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    width: 100%;
+    position: relative;
 }
 
 .watches-content {
-    flex: 1;
-    padding: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
+    padding-top: 120px;
     width: 100%;
+    margin: 0 auto;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.sort-dropdown {
+    max-width: 1296px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sort-dropdown select {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    background-color: white;
 }
 
 .watches-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, 300px);
     gap: 24px;
-    max-width: 1400px;
-    margin: 0 auto;
+    margin: 24px auto 0;
+    justify-content: center;
+    padding: 0 24px 24px;
+    max-width: 1296px;
     width: 100%;
+    box-sizing: border-box;
+}
+
+.watch-card {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.watch-image-container {
+    height: 240px;
+    min-height: 240px;
+}
+
+.watch-info {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+h2 {
+    max-width: 1296px;
+    margin: 0 auto 24px;
+    padding: 0 24px;
+    font-size: 24px;
+    color: #333;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .no-results {
     text-align: center;
+    padding: 40px;
     color: #666;
-    font-size: 1.1em;
-    padding: 2em;
-    width: 100%;
-    background: #f8f9fa;
-    border-radius: 8px;
-    margin: 2em 0;
-}
-
-@media (max-width: 1199px) {
-    .watches-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-@media (max-width: 899px) {
-    .watches-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 599px) {
-    .watches-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.sort-dropdown {
-    display: flex;
-    align-items: center;
-    margin-bottom: 20px;
-    gap: 10px;
-}
-
-.sort-dropdown label {
     font-size: 16px;
-    font-weight: 500;
-    color: #333;
+    grid-column: span 4;
 }
 
-.sort-dropdown select {
-    padding: 5px 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
-    color: #333;
-    outline: none;
-    transition: border-color 0.2s ease;
-}
-
-.sort-dropdown select:focus {
-    border-color: #555;
+@media screen and (max-width: 1296px) {
+    .watches-grid {
+        width: 1296px;
+        margin-left: auto;
+        margin-right: auto;
+        justify-content: flex-start;
+        padding-left: calc((100% - 1296px) / 2 + 24px);
+    }
 }
