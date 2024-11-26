@@ -16,25 +16,14 @@ const ShoppingCartPage = () => {
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
         
-        console.log('Auth Check on Mount:', {
-            hasToken: !!token,
-            hasUserStr: !!userStr,
-            userStr: userStr
-        });
-        
         if (!token || !userStr) {
-            console.log('Missing token or user string');
             setIsLoggedIn(false);
             return;
         }
         
         try {
             const user = JSON.parse(userStr);
-            console.log('Parsed User Data:', {
-                hasUserId: !!user?.user_id,
-                userData: user
-            });
-            setIsLoggedIn(!!user?.user_id);
+            setIsLoggedIn(!!user?.user_id && !!token);
         } catch (error) {
             console.error('Error parsing user data:', error);
             setIsLoggedIn(false);
@@ -53,8 +42,17 @@ const ShoppingCartPage = () => {
         }
 
         try {
-            const user = JSON.parse(localStorage.getItem('user'));
+            const userStr = localStorage.getItem('user');
             const token = localStorage.getItem('token');
+            
+            if (!userStr || !token) {
+                throw new Error('User data not found');
+            }
+
+            const user = JSON.parse(userStr);
+            if (!user.user_id) {
+                throw new Error('User ID not found');
+            }
 
             // Step 1: Get user's basket
             const basketResponse = await fetch(`http://localhost:8000/basket/${user.user_id}`, {
