@@ -8,7 +8,7 @@
 }
 
 .watches-content {
-    padding-top: 120px;
+    padding-top: 100px;
     width: 100%;
     margin: 0 auto;
     height: calc(100vh - 120px);
@@ -33,14 +33,43 @@
     padding: 0 24px;
     width: 100%;
     box-sizing: border-box;
+    justify-content: flex-start;
+}
+
+.sort-dropdown label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    white-space: nowrap;
 }
 
 .sort-dropdown select {
-    padding: 8px 16px;
+    padding: 10px 16px;
     border-radius: 8px;
-    border: 1px solid #ddd;
+    border: 1px solid #e0e0e0;
     font-size: 14px;
     background-color: white;
+    color: #333;
+    cursor: pointer;
+    min-width: 180px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.sort-dropdown select:hover {
+    border-color: #ccc;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.sort-dropdown select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
 .watches-grid {
@@ -76,7 +105,7 @@
 
 h2 {
     max-width: 1296px;
-    margin: 0 auto 24px;
+    margin: 0 auto 16px;
     padding: 0 24px;
     font-size: 24px;
     color: #333;

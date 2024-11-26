@@ -23,16 +23,28 @@ function WatchesPage() {
                 setLoading(true);
 
                 let url = 'http://localhost:8000/watches';
+                const params = new URLSearchParams();
 
-                // Adjust URL based on sorting option
-                if (sortOption === 'price_asc') {
-                    url = 'http://localhost:8000/watches/filter?sort_by_price=asc';
-                } else if (sortOption === 'price_desc') {
-                    url = 'http://localhost:8000/watches/filter?sort_by_price=desc';
-                } else if (sortOption === 'popularity') {
-                    url = 'http://localhost:8000/watches/popular?sort_by=desc';
-                } else if (searchQuery.trim()) {
-                    url += `/search?query=${encodeURIComponent(searchQuery.trim())}`;
+                // Add search query if exists
+                if (searchQuery.trim()) {
+                    params.append('query', searchQuery.trim());
+                }
+
+                // Add sort parameters
+                if (sortOption) {
+                    if (sortOption === 'price_asc') {
+                        params.append('sort_by_price', 'asc');
+                    } else if (sortOption === 'price_desc') {
+                        params.append('sort_by_price', 'desc');
+                    } else if (sortOption === 'popularity') {
+                        params.append('sort_by', 'desc');
+                    }
+                }
+
+                // Append parameters to URL if they exist
+                const queryString = params.toString();
+                if (queryString) {
+                    url += `${searchQuery.trim() ? '/search?' : '/filter?'}${queryString}`;
                 }
 
                 const response = await fetch(url);
