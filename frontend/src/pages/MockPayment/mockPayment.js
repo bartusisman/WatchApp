@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState} from "react";
 import { useNavigate } from "react-router-dom";
 import "./mockPayment.css";
+import PropTypes from 'prop-types';
 
-function MockPayment() {
+function MockPayment({ onSuccess }) {
     const [cardNumber, setCardNumber] = useState("");
     const [cvv, setCvv] = useState("");
     const [expiryDate, setExpiryDate] = useState("");
@@ -10,15 +11,7 @@ function MockPayment() {
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            alert("Please log in before making a payment.");
-            navigate("/login");
-        }
-    }, [navigate]);
-
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
 
@@ -32,21 +25,22 @@ function MockPayment() {
             return;
         }
 
-      
         if (!/^\d{2}\/\d{2}$/.test(expiryDate)) {
             setError("Expiry date must be in MM/YY format.");
             return;
         }
 
-     
         if (nameOnCard.trim() === "") {
             setError("Name on card is required.");
             return;
         }
 
-     
-        alert("Payment successful! Thank you for your purchase.");
-        navigate("/");
+        try {
+            await onSuccess();
+            navigate("/");
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
     const handleCardNumberInput = (e) => {
@@ -150,5 +144,9 @@ function MockPayment() {
         </div>
     );
 }
+
+MockPayment.propTypes = {
+    onSuccess: PropTypes.func.isRequired
+};
 
 export default MockPayment;
