@@ -124,76 +124,80 @@ function ProductPage() {
     return (
         <div className="product-page">
             <Header />
-            <div className="product-container">
-                <div className="product-left">
-                    <div className="image-container">
-                        <img 
-                            src={watch.image_data ? base64ToImageUrl(watch.image_data) : PLACEHOLDER_WATCH_IMAGE} 
-                            alt={watch.model || "Watch"} 
-                            className="product-image"
-                        />
+            <div className="product-content">
+                <div className="product-container">
+                    <div className="product-left">
+                        <div className="image-container">
+                            <img 
+                                src={watch.image_data ? base64ToImageUrl(watch.image_data) : PLACEHOLDER_WATCH_IMAGE} 
+                                alt={watch.model || "Watch"} 
+                                className="product-image"
+                            />
+                        </div>
+                        <StockDisplay stock={watch.stock} />
+                        <div className="product-description">
+                            <h3>Description</h3>
+                            <p>{watch.description || "No description available"}</p>
+                        </div>
                     </div>
-                    <StockDisplay stock={watch.stock} />
-                    <div className="product-description">
-                        <h3>Description</h3>
-                        <p>{watch.description || "No description available"}</p>
+                    <div className="product-right">
+                        <div className="product-header">
+                            <h1>{watch.model || "Unknown Model"}</h1>
+                            <p className="reference">Ref. {watch.reference_number || "N/A"}</p>
+                        </div>
+
+                        <div className="product-price">
+                            <h2>{watch.price?.toLocaleString() || 0} TL</h2>
+                        </div>
+
+                        <div className="product-details">
+                            <div className="detail-row">
+                                <span className="detail-label">Distributor</span>
+                                <span className="detail-value">{watch.distributor || "N/A"}</span>
+                            </div>
+                            <div className="detail-row">
+                                <span className="detail-label">Case Material</span>
+                                <span className="detail-value">{watch.case_material || "N/A"}</span>
+                            </div>
+                            <div className="detail-row">
+                                <span className="detail-label">Dial Color</span>
+                                <span className="detail-value">{watch.dial_color || "N/A"}</span>
+                            </div>
+                            <div className="detail-row">
+                                <span className="detail-label">Year</span>
+                                <span className="detail-value">{watch.year || "N/A"}</span>
+                            </div>
+                            <div className="detail-row">
+                                <span className="detail-label">Warranty Status</span>
+                                <span className="detail-value">{watch.warranty_status || "N/A"}</span>
+                            </div>
+                        </div>
+
+                        <div className="product-actions">
+                            <button 
+                                className="buy-button" 
+                                onClick={handleBuyNow}
+                                disabled={!watch.stock}
+                            >
+                                <img src="/images/mainPage/cashIcon.png" alt="Cash" className="button-icon" />
+                                <span>Buy Now</span>
+                            </button>
+                            <button 
+                                className={`make-offer-button ${isInCart() ? 'in-cart' : ''}`}
+                                onClick={() => isInCart() ? navigate('/cart') : handleAddToCart()}
+                                disabled={!watch.stock}
+                            >
+                                <img src="/images/mainPage/cartPic.png" alt="Cart" className="button-icon" />
+                                <span>{isInCart() ? 'View in Cart' : 'Add to Cart'}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div className="product-right">
-                    <div className="product-header">
-                        <h1>{watch.model || "Unknown Model"}</h1>
-                        <p className="reference">Ref. {watch.reference_number || "N/A"}</p>
-                    </div>
-
-                    <div className="product-price">
-                        <h2>{watch.price?.toLocaleString() || 0} TL</h2>
-                    </div>
-
-                    <div className="product-details">
-                        <div className="detail-row">
-                            <span className="detail-label">Distributor</span>
-                            <span className="detail-value">{watch.distributor || "N/A"}</span>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-label">Case Material</span>
-                            <span className="detail-value">{watch.case_material || "N/A"}</span>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-label">Dial Color</span>
-                            <span className="detail-value">{watch.dial_color || "N/A"}</span>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-label">Year</span>
-                            <span className="detail-value">{watch.year || "N/A"}</span>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-label">Warranty Status</span>
-                            <span className="detail-value">{watch.warranty_status || "N/A"}</span>
-                        </div>
-                    </div>
-
-                    <div className="product-actions">
-                        <button 
-                            className="buy-button" 
-                            onClick={handleBuyNow}
-                            disabled={!watch.stock}
-                        >
-                            <img src="/images/mainPage/cashIcon.png" alt="Cash" className="button-icon" />
-                            <span>Buy Now</span>
-                        </button>
-                        <button 
-                            className={`make-offer-button ${isInCart() ? 'in-cart' : ''}`}
-                            onClick={() => isInCart() ? navigate('/cart') : handleAddToCart()}
-                            disabled={!watch.stock}
-                        >
-                            <img src="/images/mainPage/cartPic.png" alt="Cart" className="button-icon" />
-                            <span>{isInCart() ? 'View in Cart' : 'Add to Cart'}</span>
-                        </button>
+                <div className="reviews-section">
+                    <div className="reviews-container">
+                        <Reviews watchId={watchId} />
                     </div>
                 </div>
-            </div>
-            <div className="reviews-section">
-                <Reviews watchId={watchId} />
             </div>
         </div>
     );
