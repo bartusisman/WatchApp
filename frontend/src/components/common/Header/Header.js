@@ -25,7 +25,6 @@ function Header() {
             setSearchQuery(''); // Clear search input after search
         }
     };
-    
 
     const handleLogout = () => {
         // Clear localStorage
@@ -54,6 +53,15 @@ function Header() {
                 >
                     List Watches
                 </button>
+                {/* My Orders butonu sadece kullanıcı oturum açtıysa görünür */}
+                {isLoggedIn && (
+                    <button 
+                        onClick={() => navigate('/my-orders')} 
+                        className="nav-button my-orders"
+                    >
+                        My Orders
+                    </button>
+                )}
             </div>
 
             <div className="center-section">

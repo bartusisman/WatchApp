@@ -232,3 +232,19 @@
         min-width: 70px;
     }
 }
+.nav-button.my-orders {
+    background-color: rgba(154, 205, 50, 0.9); /* Yeşil arka plan */
+    border: 1px solid rgba(154, 205, 50, 0.9); /* Yeşil çerçeve */
+    color: white;
+    height: 36px;
+    padding: 0 20px;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(154, 205, 50, 0.15); /* Hafif gölge */
+}
+
+.nav-button.my-orders:hover {
+    background-color: rgba(139, 187, 45, 0.95); /* Daha koyu yeşil */
+    border-color: #007bff; /* Proje mavi rengi (örnek olarak Bootstrap'in mavi tonu kullanıldı) */
+    transform: translateY(-1px); /* Hover'da hafif yukarı kalkma */
+    box-shadow: 0 2px 12px rgba(0, 123, 255, 0.25); /* Mavi gölge */
+}

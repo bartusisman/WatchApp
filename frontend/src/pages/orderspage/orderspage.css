@@ -1,0 +1,78 @@
+.orders-page {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+  
+  .orders-page h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  
+  .order-tracker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+  }
+  
+  .tracker-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    height: 100px;
+  }
+  
+  .tracker-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    flex: 1;
+  }
+  
+  .step-circle {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #9acd32; /* Boş daire rengi */
+    border-radius: 50%;
+    background-color: white;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  
+  .tracker-step.active .step-circle {
+    background-color: #9acd32; /* Aktif aşama için renk */
+    border-color: #6c9b2d; /* Aktif sınır rengi */
+  }
+  
+  .step-label {
+    font-size: 14px;
+    color: #555;
+    margin-top: 8px;
+  }
+  
+  .tracker-line::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background-color: #ddd;
+    z-index: 0;
+  }
+  
+  .tracker-step.active ~ .tracker-step .step-circle {
+    border-color: #ddd; /* Henüz aktif olmayanlar için renk */
+  }
+  
+  .tracker-line .tracker-step.active ~ .tracker-step .step-label {
+    color: #aaa; /* Aktif olmayan metin rengi */
+  }
+  
