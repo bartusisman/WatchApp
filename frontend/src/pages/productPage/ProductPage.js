@@ -75,17 +75,32 @@ function ProductPage() {
     }, [watchId]);
 
     const handleBuyNow = () => {
-        const token = localStorage.getItem("token"); 
         if (!watch.stock) {
             alert("This item is out of stock!");
             return;
         }
-        if (token) {
-            navigate("/mockPayment"); 
-        } else {
-            alert("Please log in before proceeding to payment."); 
-            localStorage.setItem("redirectAfterLogin", `/productpage/${watchId}`); 
-            navigate("/login"); 
+
+        // Create cart item object
+        const cartItem = {
+            watch_id: watchId,
+            model: watch.model,
+            reference_number: watch.reference_number,
+            price: parseFloat(watch.price),
+            image_data: watch.image_data,
+            quantity: 1,
+            stock: watch.stock
+        };
+        
+        try {
+            // Add to cart if not already in cart
+            if (!isInCart()) {
+                addToCart(cartItem);
+            }
+            // Navigate to cart page
+            navigate('/cart');
+        } catch (error) {
+            console.error('Error adding item to cart:', error);
+            alert('Failed to add item to cart. Please try again.');
         }
     };
     
