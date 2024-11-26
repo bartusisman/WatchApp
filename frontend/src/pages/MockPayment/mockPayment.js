@@ -3,18 +3,21 @@ import { useNavigate } from "react-router-dom";
 import "./mockPayment.css";
 import PropTypes from 'prop-types';
 
-function MockPayment({ onSuccess }) {
+function MockPayment({ onSuccess, onCancel }) {
     const [cardNumber, setCardNumber] = useState("");
     const [cvv, setCvv] = useState("");
     const [expiryDate, setExpiryDate] = useState("");
     const [nameOnCard, setNameOnCard] = useState("");
     const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
-
+        
+        if (isSubmitting) return; // Prevent multiple submissions
+        
         if (!/^\d{11}$/.test(cardNumber)) {
             setError("Card number must be 11 digits.");
             return;
@@ -36,10 +39,13 @@ function MockPayment({ onSuccess }) {
         }
 
         try {
+            setIsSubmitting(true);
             await onSuccess();
             navigate("/");
         } catch (error) {
             setError(error.message);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -136,8 +142,17 @@ function MockPayment({ onSuccess }) {
                         />
                     </div>
 
-                    <button type="submit" className="payment-submit-button">
-                        Pay Now
+                    <button 
+                        type="submit" 
+                        className="payment-submit-button"
+                        disabled={isSubmitting}
+                    >
+                        <div className="button-content">
+                            <span className="button-text">
+                                {isSubmitting ? 'Processing...' : 'Pay Now'}
+                            </span>
+                            {isSubmitting && <div className="loading-spinner" />}
+                        </div>
                     </button>
                 </form>
             </div>

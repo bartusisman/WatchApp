@@ -10,6 +10,7 @@ const ShoppingCartPage = () => {
     const { cart, clearCart } = useShoppingCart();
     const [showPayment, setShowPayment] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -117,6 +118,10 @@ const ShoppingCartPage = () => {
     };
 
     const handleProceedToPayment = () => {
+        if (isProcessing) return;
+        
+        setIsProcessing(true);
+        
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
         
@@ -131,9 +136,16 @@ const ShoppingCartPage = () => {
             console.log('User not logged in, redirecting to login');
             alert('Please log in to proceed with payment');
             navigate('/login');
+            setIsProcessing(false);
             return;
         }
+        
         setShowPayment(true);
+    };
+
+    const handlePaymentCancel = () => {
+        setShowPayment(false);
+        setIsProcessing(false);
     };
 
     return (
@@ -162,12 +174,19 @@ const ShoppingCartPage = () => {
                                             <button
                                                 className="proceed-payment-button"
                                                 onClick={handleProceedToPayment}
+                                                disabled={isProcessing}
                                             >
-                                                Proceed to Payment
+                                                <div className="button-content">
+                                                    <span className="button-text">
+                                                        {isProcessing ? 'Processing Payment' : 'Proceed to Payment'}
+                                                    </span>
+                                                    {isProcessing && <div className="loading-spinner" />}
+                                                </div>
                                             </button>
                                             <button
                                                 className="clear-cart-button"
                                                 onClick={clearCart}
+                                                disabled={isProcessing}
                                             >
                                                 Clear Cart
                                             </button>
@@ -180,6 +199,7 @@ const ShoppingCartPage = () => {
                     {showPayment && (
                         <MockPayment 
                             onSuccess={handlePaymentSuccess}
+                            onCancel={handlePaymentCancel}
                         />
                     )}
                 </div>
