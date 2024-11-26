@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './WatchesPage.css';
 import Header from '../../components/common/Header/Header';
@@ -10,73 +10,105 @@ function WatchesPage() {
     const [watches, setWatches] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [sortOption, setSortOption] = useState(''); // State for selected sort option
+    const [priceSort, setPriceSort] = useState(null);
+    const [popularitySort, setPopularitySort] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
 
     const queryParams = new URLSearchParams(location.search);
     const searchQuery = queryParams.get('q') || '';
 
-    useEffect(() => {
-        const fetchWatches = async () => {
-            try {
-                setLoading(true);
-
-                let url = 'http://localhost:8000/watches';
-                const params = new URLSearchParams();
-
-                // Add search query if exists
-                if (searchQuery.trim()) {
-                    params.append('query', searchQuery.trim());
-                }
-
-                // Add sort parameters
-                if (sortOption) {
-                    if (sortOption === 'price_asc') {
-                        params.append('sort_by_price', 'asc');
-                    } else if (sortOption === 'price_desc') {
-                        params.append('sort_by_price', 'desc');
-                    } else if (sortOption === 'popularity') {
-                        params.append('sort_by', 'desc');
-                    }
-                }
-
-                // Append parameters to URL if they exist
-                const queryString = params.toString();
-                if (queryString) {
-                    url += `${searchQuery.trim() ? '/search?' : '/filter?'}${queryString}`;
-                }
-
-                const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch watches');
-                }
-
-                const data = await response.json();
-                const watchesWithIds = data.map(watch => ({
-                    ...watch,
-                    id: watch.watch_id,
-                }));
-
-                setWatches(watchesWithIds);
-            } catch (err) {
-                console.error('Fetch error:', err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
+    // Memoize the sorted watches to prevent unnecessary re-calculations
+    const sortedWatches = useMemo(() => {
+        if (!watches.length) return [];
+        
+        let result = [...watches];
+        
+        if (searchQuery.trim()) {
+            if (priceSort === 'asc') {
+                return result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+            } else if (priceSort === 'desc') {
+                return result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
+            } else if (popularitySort) {
+                return result.sort((a, b) => (b.views || 0) - (a.views || 0));
             }
-        };
+        }
+        return result;
+    }, [watches, priceSort, popularitySort, searchQuery]);
 
+    // Optimize fetch function
+    const fetchWatches = useCallback(async (sortParams = {}) => {
+        try {
+            setLoading(true);
+            let url = 'http://localhost:8000/watches';
+            const params = new URLSearchParams();
+
+            if (searchQuery.trim()) {
+                params.append('query', searchQuery.trim());
+                url += `/search?${params.toString()}`;
+            } else {
+                url += '/filter';
+                if (sortParams.sort_by_price) {
+                    params.append('sort_by_price', sortParams.sort_by_price);
+                }
+                if (sortParams.sort_by_popularity) {
+                    params.append('sort_by_popularity', 'desc');
+                }
+                if (params.toString()) {
+                    url += `?${params.toString()}`;
+                }
+            }
+
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Failed to fetch watches');
+            
+            const data = await response.json();
+            setWatches(data.map(watch => ({
+                ...watch,
+                id: watch.watch_id,
+            })));
+        } catch (err) {
+            console.error('Fetch error:', err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }, [searchQuery]);
+
+    // Initial fetch when search query changes
+    useEffect(() => {
         fetchWatches();
-    }, [sortOption, searchQuery]); // Refetch data when sorting option or search query changes
+    }, [fetchWatches]);
+
+    // Optimize handlers
+    const handlePriceSortClick = useCallback((sortDirection) => {
+        setPriceSort(current => current === sortDirection ? null : sortDirection);
+        setPopularitySort(false);
+        
+        if (!searchQuery.trim()) {
+            fetchWatches({
+                sort_by_price: priceSort === sortDirection ? null : sortDirection
+            });
+        }
+    }, [fetchWatches, priceSort, searchQuery]);
+
+    const handlePopularitySortChange = useCallback(() => {
+        setPopularitySort(current => !current);
+        setPriceSort(null);
+
+        if (!searchQuery.trim()) {
+            fetchWatches({
+                sort_by_popularity: !popularitySort
+            });
+        }
+    }, [fetchWatches, popularitySort, searchQuery]);
 
     const handleWatchClick = (id) => {
         navigate(`/productpage/${id}`);
     };
 
-    const handleSortChange = (e) => {
-        setSortOption(e.target.value); // Update the selected sort option
-    };
+    // Memoize the WatchCard component
+    const MemoizedWatchCard = useMemo(() => React.memo(WatchCard), []);
 
     if (loading) return <LoadingSpinner />;
     if (error) return <ErrorMessage message={error} />;
@@ -85,22 +117,36 @@ function WatchesPage() {
         <div className="watches-page-container">
             <Header />
             <div className="watches-content">
-                {searchQuery && (
-                    <h2>Search Results for "{searchQuery}"</h2>
-                )}
-                <div className="sort-dropdown">
-                    <label htmlFor="sort">Sort By:</label>
-                    <select id="sort" value={sortOption} onChange={handleSortChange}>
-                        <option value="">None</option>
-                        <option value="price_asc">Price: Low to High</option>
-                        <option value="price_desc">Price: High to Low</option>
-                        <option value="popularity">Popularity</option>
-                    </select>
+                {searchQuery && <h2>Search Results for "{searchQuery}"</h2>}
+                <div className="filter-buttons">
+                    <button className="filter-button price-button">
+                        <span className="price-text">Price</span>
+                        <div className="price-arrows-container">
+                            <div 
+                                className={`arrow-box ${priceSort === 'desc' ? 'active' : ''}`}
+                                onClick={() => handlePriceSortClick('desc')}
+                            >
+                                ↑
+                            </div>
+                            <div 
+                                className={`arrow-box ${priceSort === 'asc' ? 'active' : ''}`}
+                                onClick={() => handlePriceSortClick('asc')}
+                            >
+                                ↓
+                            </div>
+                        </div>
+                    </button>
+                    <button 
+                        className={`filter-button ${popularitySort ? 'active' : ''}`}
+                        onClick={handlePopularitySortChange}
+                    >
+                        Popular
+                    </button>
                 </div>
                 <div className="watches-grid">
-                    {watches.length > 0 ? (
-                        watches.map((watch) => (
-                            <WatchCard
+                    {sortedWatches.length > 0 ? (
+                        sortedWatches.map((watch) => (
+                            <MemoizedWatchCard
                                 key={watch.id}
                                 watch={watch}
                                 onClick={handleWatchClick}
@@ -119,4 +165,5 @@ function WatchesPage() {
     );
 }
 
-export default WatchesPage;
+// Memoize the entire WatchesPage component
+export default React.memo(WatchesPage);

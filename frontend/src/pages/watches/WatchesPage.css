@@ -22,57 +22,106 @@
     bottom: 0;
 }
 
-.sort-dropdown {
+.filter-buttons {
     max-width: 1296px;
     margin: 0 auto 24px;
     display: flex;
     align-items: center;
     gap: 12px;
-    position: relative;
-    z-index: 1;
     padding: 0 24px;
     width: 100%;
     box-sizing: border-box;
-    justify-content: flex-start;
 }
 
-.sort-dropdown label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #666;
-    white-space: nowrap;
-}
-
-.sort-dropdown select {
-    padding: 10px 16px;
+.filter-button {
+    padding: 10px 20px;
     border-radius: 8px;
     border: 1px solid #e0e0e0;
-    font-size: 14px;
     background-color: white;
     color: #333;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    min-width: 180px;
-    appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 16px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.sort-dropdown select:hover {
-    border-color: #ccc;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+.filter-button:hover {
+    border-color: #2ecc71;
+    box-shadow: 0 2px 8px rgba(46, 204, 113, 0.2);
 }
 
-.sort-dropdown select:focus {
-    outline: none;
-    border-color: #3498db;
-    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+.filter-button.active {
+    background-color: #2ecc71;
+    color: white;
+    border-color: #2ecc71;
+    box-shadow: 0 2px 12px rgba(46, 204, 113, 0.3);
+}
+
+.price-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 8px !important;
+}
+
+.price-text {
+    margin-right: 4px;
+}
+
+.price-arrows-container {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 1px;
+}
+
+.arrow-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.arrow-box:hover {
+    background-color: rgba(46, 204, 113, 0.1);
+}
+
+.arrow-box.active {
+    background-color: #2ecc71;
+    color: white;
+}
+
+/* When price button is hovered */
+.price-button:hover .arrow-box:not(.active) {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* When arrow box is active */
+.arrow-box.active {
+    animation: arrowGlow 1.5s infinite alternate;
+}
+
+@keyframes arrowGlow {
+    from {
+        box-shadow: 0 1px 4px rgba(46, 204, 113, 0.3);
+    }
+    to {
+        box-shadow: 0 2px 8px rgba(46, 204, 113, 0.5);
+    }
 }
 
 .watches-grid {
+    contain: content;
+    will-change: transform;
     display: grid;
     grid-template-columns: repeat(4, 300px);
     gap: 24px;
@@ -85,6 +134,8 @@
 }
 
 .watch-card {
+    contain: layout style paint;
+    will-change: transform;
     height: 400px;
     display: flex;
     flex-direction: column;
