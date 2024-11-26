@@ -48,7 +48,8 @@ function Login() {
 
             // Store the token and user info
             localStorage.setItem('token', data.access_token);
-            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('user_id', data.user.user_id);
+            localStorage.setItem('user', JSON.stringify(data.user)); 
             localStorage.setItem('username', username);
 
             setSuccess('Login successful! Redirecting...');
