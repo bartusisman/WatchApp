@@ -35,11 +35,11 @@ export const ShoppingCartProvider = ({ children }) => {
         setCart([]);
     };
 
-    const updateItemQuantity = (watchId, quantity) => {
-        setCart(prevCart => 
-            prevCart.map(item => 
+    const updateCartItemQuantity = (watchId, newQuantity) => {
+        setCart(currentCart => 
+            currentCart.map(item => 
                 item.watch_id === watchId 
-                    ? { ...item, quantity } 
+                    ? { ...item, quantity: newQuantity }
                     : item
             )
         );
@@ -54,7 +54,7 @@ export const ShoppingCartProvider = ({ children }) => {
             cart,
             addToCart,
             clearCart,
-            updateItemQuantity,
+            updateCartItemQuantity,
             removeFromCart
         }}>
             {children}

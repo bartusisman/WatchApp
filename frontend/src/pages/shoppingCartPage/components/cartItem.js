@@ -5,60 +5,64 @@ import { PLACEHOLDER_WATCH_IMAGE } from '../../../constants/images';
 import './cartItem.css';
 
 const CartItem = ({ item }) => {
-    const { updateItemQuantity, removeFromCart } = useShoppingCart();
+    const { updateCartItemQuantity, removeFromCart } = useShoppingCart();
 
-    const handleQuantityChange = (change) => {
-        const newQuantity = (item.quantity || 1) + change;
-        if (newQuantity >= 1) {
-            updateItemQuantity(item.watch_id, newQuantity);
+    const handleIncrement = () => {
+        if (item.quantity < item.stock) {
+            updateCartItemQuantity(item.watch_id, item.quantity + 1);
         }
     };
 
-    const handleRemove = () => {
-        removeFromCart(item.watch_id);
+    const handleDecrement = () => {
+        if (item.quantity > 1) {
+            updateCartItemQuantity(item.watch_id, item.quantity - 1);
+        }
     };
 
     return (
         <div className="cart-item">
             <div className="cart-item-left">
                 <div className="cart-item-image-wrapper">
-                    <img
+                    <img 
                         src={item.image_data ? base64ToImageUrl(item.image_data) : PLACEHOLDER_WATCH_IMAGE}
-                        alt={item.model}
+                        alt={item.model} 
                         className="cart-item-image"
                     />
                 </div>
                 <div className="cart-item-details">
                     <h3 className="cart-item-model">{item.model}</h3>
-                    <p className="cart-item-reference">Ref: {item.reference_number}</p>
-                    <p className="cart-item-price">{item.price.toLocaleString()} TL</p>
+                    <p className="cart-item-reference">Ref. {item.reference_number}</p>
+                    <p className="cart-item-price">{item.price?.toLocaleString()} TL</p>
                 </div>
             </div>
-            
             <div className="cart-item-right">
                 <div className="quantity-controls">
                     <button 
                         className="quantity-button"
-                        onClick={() => handleQuantityChange(-1)}
+                        onClick={handleDecrement}
                         disabled={item.quantity <= 1}
                     >
-                        −
+                        -
                     </button>
-                    <span className="quantity-display">{item.quantity || 1}</span>
+                    <span className="quantity">{item.quantity}</span>
                     <button 
                         className="quantity-button"
-                        onClick={() => handleQuantityChange(1)}
+                        onClick={handleIncrement}
+                        disabled={item.quantity >= item.stock}
                     >
                         +
                     </button>
                 </div>
                 <div className="subtotal">
-                    <span className="subtotal-label">Subtotal:</span>
+                    <span className="subtotal-label">Subtotal</span>
                     <span className="subtotal-amount">
-                        {((item.price * (item.quantity || 1))).toLocaleString()} TL
+                        {(item.price * item.quantity).toLocaleString()} TL
                     </span>
                 </div>
-                <button className="remove-button" onClick={handleRemove}>
+                <button 
+                    className="remove-button"
+                    onClick={() => removeFromCart(item.watch_id)}
+                >
                     Remove
                 </button>
             </div>
