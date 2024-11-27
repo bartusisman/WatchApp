@@ -23,8 +23,8 @@ function FeaturedCollections() {
         fetchCategories();
     }, []);
 
-    const handleCategoryClick = (categoryId) => {
-        navigate(`/categories/${categoryId}`);
+    const handleCategoryClick = (categoryName) => {
+        navigate(`/watches?q=${encodeURIComponent(categoryName)}`);
     };
 
     return (
@@ -34,7 +34,7 @@ function FeaturedCollections() {
                 <div 
                     className="collection-section" 
                     key={category.category_id} 
-                    onClick={() => handleCategoryClick(category.category_id)} // ID'yi gönderiyoruz
+                    onClick={() => handleCategoryClick(category.name)}
                     style={{ cursor: 'pointer' }}
                 >
                     <h3 className="collection-title">

@@ -174,9 +174,10 @@
     border: 1px solid rgba(154, 205, 50, 0.9);
     color: white;
     height: 36px;
-    padding: 0 20px;
+    padding: 0 24px;
     font-size: 14px;
     box-shadow: 0 2px 8px rgba(154, 205, 50, 0.15);
+    min-width: 130px;
 }
 
 .nav-button.list-watches:hover {
@@ -230,5 +231,10 @@
     .nav-button {
         padding: 6px 16px;
         min-width: 70px;
+    }
+    
+    .nav-button.list-watches {
+        padding: 0 16px;
+        min-width: 120px;
     }
 }

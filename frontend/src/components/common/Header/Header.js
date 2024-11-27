@@ -52,7 +52,7 @@ function Header() {
                     onClick={() => navigate('/watches')} 
                     className="nav-button list-watches"
                 >
-                    List Watches
+                    Browse Watches
                 </button>
             </div>
 

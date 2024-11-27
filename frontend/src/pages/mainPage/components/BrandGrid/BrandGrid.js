@@ -13,8 +13,8 @@ const brandData = [
 function BrandGrid() {
     const navigate = useNavigate();
 
-    const handleBrandClick = (brandId) => {
-        navigate(`/watches?brand=${brandId}`);
+    const handleBrandClick = (brandName) => {
+        navigate(`/watches?q=${encodeURIComponent(brandName)}`);
     };
 
     return (
@@ -25,7 +25,7 @@ function BrandGrid() {
                     <div 
                         key={brand.id}
                         className="brand-card"
-                        onClick={() => handleBrandClick(brand.id)}
+                        onClick={() => handleBrandClick(brand.name)}
                     >
                         <div className="brand-image-container">
                             <img src={brand.image} alt={brand.name} />
