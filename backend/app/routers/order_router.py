@@ -14,37 +14,43 @@ from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
 from reportlab.pdfgen import canvas
 import io
+import base64
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
-def generate_invoice_pdf(order: OrderResponse) -> bytes:
+def generate_invoice_pdf(order: Order, db: Session):
     """
-    Generates a PDF invoice for the given order.
-
-    Parameters:
-        order (OrderResponse): The order object containing order details.
-
-    Returns:
-        bytes: PDF content as a byte stream.
+    Generates a PDF for the order invoice with watch brand and model details.
+    Returns the PDF content as bytes.
     """
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer)
     pdf.setFont("Helvetica", 12)
 
-    # Invoice Header
+    # Invoice header
     pdf.drawString(50, 800, f"Invoice for Order #{order.order_id}")
-    pdf.drawString(50, 780, f"User ID: {order.user_id}")
-    pdf.drawString(50, 760, f"Total Price: ${order.total_price:.2f}")
-    pdf.drawString(50, 740, f"Status: {order.status}")
-    pdf.drawString(50, 720, "Items:")
+    pdf.drawString(50, 780, f"Total Price: ${order.total_price:.2f}")
+    pdf.drawString(50, 760, f"Status: {order.status}")
+    pdf.drawString(50, 740, "Items:")
 
-    # Invoice Items
-    y_position = 700
+    # Invoice items
+    y_position = 720
     for item in order.items:
-        pdf.drawString(
-            50, y_position,
-            f"Watch ID: {item.watch_id}, Quantity: {item.quantity}, Price: ${item.price:.2f}"
-        )
+        watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
+        if watch:
+            pdf.drawString(
+                50, y_position,
+                f"Watch ID: {item.watch_id},"
+                f"Model: {watch.model}, Quantity: {item.quantity}, "
+                f"Price: ${item.price:.2f}"
+            )
+        else:
+            pdf.drawString(
+                50, y_position,
+                f"Watch ID: {item.watch_id},"
+                f"Quantity: {item.quantity},"
+                f"Price: ${item.price:.2f}"
+            )
         y_position -= 20
 
     # Footer
@@ -151,6 +157,9 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         db.commit()
         db.refresh(order)  # Refresh to include all relationships
         send_invoice_email(order, current_user.email)
+
+        pdf_content = generate_invoice_pdf(order, db)
+        encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -173,7 +182,8 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
                 "quantity": item.quantity,
                 "price": float(item.price),
             } for item in order.items
-        ]
+        ],
+        "invoice_pdf": encoded_pdf
     }
 
 
