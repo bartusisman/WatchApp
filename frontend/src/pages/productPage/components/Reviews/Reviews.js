@@ -11,47 +11,48 @@ const Reviews = ({ watchId }) => {
   const isLoggedIn = localStorage.getItem("token");
   const loggedInUsername = localStorage.getItem("username");
 
-  useEffect(() => {
-    const fetchReviews = async () => {
-      try {
-        const response = await fetch(`http://localhost:8000/reviews/watch/${watchId}`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch reviews");
-        }
-        const data = await response.json();
-
-        const reviewerIds = [...new Set(data.map((review) => review.reviewer_id))];
-
-        const userFetchPromises = reviewerIds.map(async (id) => {
-          const userResponse = await fetch(`http://localhost:8000/users/${id}`);
-          if (!userResponse.ok) {
-            return { id, username: "Unknown Author" };
-          }
-          const userData = await userResponse.json();
-          return { id, username: userData.username };
-        });
-
-        const userList = await Promise.all(userFetchPromises);
-        const userMapping = {};
-        userList.forEach((user) => {
-          userMapping[user.id] = user.username;
-        });
-
-        setUserMap(userMapping);
-
-        const reviewsWithAuthors = data.map((review) => ({
-          ...review,
-          author: userMapping[review.reviewer_id] || "Unknown Author",
-        }));
-
-        setReviews(reviewsWithAuthors);
-      } catch (err) {
-        console.error(err.message);
-      } finally {
-        setLoading(false);
+  // Yorumları ve kullanıcı bilgilerini yükle
+  const fetchReviews = async () => {
+    try {
+      const response = await fetch(`http://localhost:8000/reviews/watch/${watchId}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch reviews");
       }
-    };
+      const data = await response.json();
 
+      const reviewerIds = [...new Set(data.map((review) => review.reviewer_id))];
+
+      const userFetchPromises = reviewerIds.map(async (id) => {
+        const userResponse = await fetch(`http://localhost:8000/users/${id}`);
+        if (!userResponse.ok) {
+          return { id, username: "Unknown Author" };
+        }
+        const userData = await userResponse.json();
+        return { id, username: userData.username };
+      });
+
+      const userList = await Promise.all(userFetchPromises);
+      const userMapping = {};
+      userList.forEach((user) => {
+        userMapping[user.id] = user.username;
+      });
+
+      setUserMap(userMapping);
+
+      const reviewsWithAuthors = data.map((review) => ({
+        ...review,
+        author: userMapping[review.reviewer_id] || "Unknown Author",
+      }));
+
+      setReviews(reviewsWithAuthors);
+    } catch (err) {
+      console.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchReviews();
   }, [watchId]);
 
@@ -85,16 +86,11 @@ const Reviews = ({ watchId }) => {
         throw new Error("Failed to add review");
       }
 
-      const addedReview = await response.json();
-
-      const reviewWithAuthor = {
-        ...addedReview,
-        author: loggedInUsername,
-      };
-
-      setReviews((prevReviews) => [...prevReviews, reviewWithAuthor]);
       setNewReview({ rating: 0, comment: "" });
       setShowForm(false);
+
+      // Yeni yorumdan sonra listeyi güncelle
+      await fetchReviews();
     } catch (err) {
       console.error(err.message);
     }
@@ -118,9 +114,7 @@ const Reviews = ({ watchId }) => {
       });
 
       if (response.status === 204) {
-        setReviews((prevReviews) =>
-          prevReviews.filter((review) => review.review_id !== reviewId)
-        );
+        await fetchReviews(); // Silindikten sonra listeyi güncelle
       } else {
         throw new Error("Failed to delete review");
       }
@@ -133,10 +127,7 @@ const Reviews = ({ watchId }) => {
   const renderStars = (rating) => {
     const totalStars = 5;
     return Array.from({ length: totalStars }, (_, index) => (
-      <span
-        key={index}
-        className={`star ${index < rating ? "filled" : ""}`}
-      >
+      <span key={index} className={`star ${index < rating ? "filled" : ""}`}>
         ★
       </span>
     ));
@@ -172,10 +163,8 @@ const Reviews = ({ watchId }) => {
                 {new Date(review.created_at).toLocaleString()}
               </span>
             </div>
-            <div className="star-rating-container">
-              {renderStars(review.rating)}
-            </div>
-            <p className="review-comment">"{review.comment}"</p>
+            <div className="star-rating-container">{renderStars(review.rating)}</div>
+            <p className="review-comment">{review.comment}</p>
             <div className="review-details">
               {isLoggedIn && review.author === loggedInUsername && (
                 <button
@@ -205,25 +194,18 @@ const Reviews = ({ watchId }) => {
             <div className="review-form">
               <label>
                 Rating:
-                <div className="star-rating-container">
-                  {renderStarRatingInput()}
-                </div>
+                <div className="star-rating-container">{renderStarRatingInput()}</div>
               </label>
               <label>
                 Comment:
                 <textarea
                   value={newReview.comment}
-                  onChange={(e) =>
-                    setNewReview({ ...newReview, comment: e.target.value })
-                  }
+                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
                   placeholder="Write your review here..."
                   className="review-textarea"
                 ></textarea>
               </label>
-              <button 
-                className="submit-review-button"
-                onClick={handleAddReview}
-              >
+              <button className="submit-review-button" onClick={handleAddReview}>
                 Submit Review
               </button>
             </div>
