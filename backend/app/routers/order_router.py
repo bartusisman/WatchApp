@@ -60,7 +60,7 @@ def generate_invoice_pdf(order: Order, db: Session):
     buffer.seek(0)
     return buffer.read()
 
-def send_invoice_email(order: Order, user_email: str):
+def send_invoice_email(order: Order, user_email: str, db: Session):
     """
     Sends an invoice to the user's email address.
     """
@@ -84,7 +84,8 @@ def send_invoice_email(order: Order, user_email: str):
     Items:
     """
     for item in order.items:
-        body += f"- Watch ID: {item.watch_id}, Quantity: {item.quantity}, Price: ${item.price:.2f}\n"
+        watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
+        body += f"- Watch ID: {item.watch_id}, Model: {watch.model}, Quantity: {item.quantity}, Price: ${item.price:.2f}\n"
 
     body += "\nThank you for shopping with us!"
 
@@ -96,7 +97,7 @@ def send_invoice_email(order: Order, user_email: str):
     msg.attach(MIMEText(body, "plain"))
 
     # Attach a PDF invoice
-    pdf_content = generate_invoice_pdf(order)
+    pdf_content = generate_invoice_pdf(order, db)
     attachment = MIMEApplication(pdf_content, _subtype="pdf")
     attachment.add_header("Content-Disposition", "attachment", filename=f"Invoice_{order.order_id}.pdf")
     msg.attach(attachment)
@@ -156,7 +157,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         # Commit transaction
         db.commit()
         db.refresh(order)  # Refresh to include all relationships
-        send_invoice_email(order, current_user.email)
+        send_invoice_email(order, current_user.email, db)
 
         pdf_content = generate_invoice_pdf(order, db)
         encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
