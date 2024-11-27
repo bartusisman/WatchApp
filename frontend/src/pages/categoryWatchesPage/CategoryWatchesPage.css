@@ -1,127 +1,84 @@
-/* Main container with padding to avoid header overlap */
 .category-watches-page {
-    padding-top: 550px; /* Compensates for header height */
-    padding-bottom: 20px;
     min-height: 100vh;
-    background-color: #f8f9fa; /* Light background for better contrast */
-}
-
-/* Category content container */
-.category-content {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 20px;
-    box-sizing: border-box;
-    text-align: center;
-}
-
-/* Dynamic category title styling */
-.category-title {
-    font-size: 32px;
-    font-weight: 700;
-    color: #333;
-    margin-bottom: 30px;
-    text-transform: capitalize;
-}
-
-/* Watches grid layout */
-.watches-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive grid */
-    gap: 20px;
-    justify-items: center;
-    align-items: stretch;
-}
-
-/* Individual watch card styling */
-.watch-card {
-    width: 100%;
-    max-width: 280px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    cursor: pointer;
+    background-color: #f9f9f9;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.watch-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.watch-card img {
     width: 100%;
-    object-fit: contain;
-    padding: 10px;
+    position: relative;
 }
 
-.watch-card .watch-info {
-    padding: 15px;
+.watches-content {
+    padding-top: 100px;
+    width: 100%;
+    margin: 0 auto;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.category-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 20px;
     text-align: center;
 }
 
-.watch-card .watch-model {
-    font-size: 18px;
-    font-weight: 600;
+.category-title .category-name {
     color: #333;
-    margin-bottom: 10px;
+    font-weight: 600;
 }
 
-.watch-card .watch-price {
-    font-size: 16px;
-    color: #666;
-    font-weight: 500;
-}
-
-/* Adjustments for smaller screens */
-@media (max-width: 768px) {
-    .watches-grid {
-        grid-template-columns: repeat(2, 1fr); /* Two columns for tablets */
-    }
-
-    .category-title {
-        font-size: 28px;
-        margin-bottom: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    .watches-grid {
-        grid-template-columns: 1fr; /* Single column for mobile */
-    }
-
-    .watch-card {
-        max-width: 100%;
-    }
-}
-
-.sort-dropdown {
+.filter-buttons {
+    max-width: 1296px;
+    margin: 0 auto 24px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    gap: 10px;
+    gap: 12px;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-.sort-dropdown label {
-    font-size: 16px;
-    font-weight: 500;
+.filter-button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    background-color: white;
     color: #333;
-}
-
-.sort-dropdown select {
-    padding: 5px 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
     font-size: 14px;
-    color: #333;
-    outline: none;
-    transition: border-color 0.2s ease;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.sort-dropdown select:focus {
-    border-color: #555;
+.filter-button:hover {
+    border-color: #2ecc71;
+    box-shadow: 0 2px 8px rgba(46, 204, 113, 0.2);
+}
+
+.filter-button.active {
+    background-color: #2ecc71;
+    color: white;
+    border-color: #2ecc71;
+    box-shadow: 0 2px 12px rgba(46, 204, 113, 0.3);
+}
+
+.watches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    justify-items: center;
+    padding: 0 24px 24px;
+    max-width: 1296px;
+    margin: 0 auto;
 }
