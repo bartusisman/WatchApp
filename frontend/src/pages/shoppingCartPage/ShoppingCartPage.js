@@ -4,11 +4,14 @@ import './ShoppingCartPage.css';
 import Header from '../../components/common/Header/Header';
 import CartItem from './components/cartItem';
 import MockPayment from '../MockPayment/mockPayment';
+import InvoicePage from '../InvoicePage/InvoicePage';
 import { useNavigate } from 'react-router-dom';
 
 const ShoppingCartPage = () => {
     const { cart, clearCart } = useShoppingCart();
     const [showPayment, setShowPayment] = useState(false);
+    const [showInvoice, setShowInvoice] = useState(false);
+    const [orderId, setOrderId] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const navigate = useNavigate();
@@ -16,7 +19,7 @@ const ShoppingCartPage = () => {
     useEffect(() => {
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
-        
+            
         if (!token || !userStr) {
             setIsLoggedIn(false);
             return;
@@ -107,10 +110,9 @@ const ShoppingCartPage = () => {
             }
 
             const orderData = await orderResponse.json();
-            alert(`Order created successfully! Order ID: ${orderData.order_id}`);
-            clearCart();
+            setOrderId(orderData.order_id);
             setShowPayment(false);
-
+            setShowInvoice(true); 
         } catch (error) {
             alert(error.message);
             setShowPayment(false);
@@ -125,15 +127,7 @@ const ShoppingCartPage = () => {
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
         
-        console.log('Proceed to Payment Check:', {
-            isLoggedIn,
-            hasToken: !!token,
-            hasUserStr: !!userStr,
-            userStr: userStr
-        });
-
         if (!isLoggedIn) {
-            console.log('User not logged in, redirecting to login');
             alert('Please log in to proceed with payment');
             navigate('/login');
             setIsProcessing(false);
@@ -146,6 +140,16 @@ const ShoppingCartPage = () => {
     const handlePaymentCancel = () => {
         setShowPayment(false);
         setIsProcessing(false);
+    };
+
+    const handleCloseInvoice = () => {
+        setShowInvoice(false);
+        clearCart(); 
+        navigate('/'); 
+
+    console.log('Order ID:', orderId);
+    console.log('Show Invoice:', showInvoice)
+            
     };
 
     return (
@@ -169,7 +173,7 @@ const ShoppingCartPage = () => {
                                     <span>{calculateTotal().toLocaleString()} TL</span>
                                 </div>
                                 <div className="cart-actions">
-                                    {!showPayment && (
+                                    {!showPayment && !showInvoice && (
                                         <>
                                             <button
                                                 className="proceed-payment-button"
@@ -200,6 +204,12 @@ const ShoppingCartPage = () => {
                         <MockPayment 
                             onSuccess={handlePaymentSuccess}
                             onCancel={handlePaymentCancel}
+                        />
+                    )}
+                    {showInvoice && (
+                        <InvoicePage 
+                            orderId={orderId} 
+                            onClose={handleCloseInvoice}
                         />
                     )}
                 </div>

@@ -1,0 +1,50 @@
+.invoice-container {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 80%;
+    margin: 0 auto; 
+    margin: 40px auto 0 auto; 
+}
+
+.invoice-container h2 {
+    color: #333;
+    text-align: left; 
+    margin: 0 0 20px 0;
+}
+
+.invoice-container h3 {
+    color: #333;
+    text-align: left; 
+    margin-bottom: 10px;
+    border-bottom: 2px solid #333; 
+    display: inline-block; 
+    padding-bottom: 1px; 
+}
+
+.invoice-container ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0; 
+}
+
+.invoice-container li {
+    margin-bottom: 10px;
+    padding: 3px 0; 
+    border-bottom: 1px solid #ddd;
+}
+
+.invoice-container button {
+    background: #28a745;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px; 
+}
+
+.invoice-container button:hover {
+    background: #218838;
+}

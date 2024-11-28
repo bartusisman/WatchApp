@@ -41,7 +41,7 @@ function MockPayment({ onSuccess, onCancel }) {
         try {
             setIsSubmitting(true);
             await onSuccess();
-            navigate("/");
+            
         } catch (error) {
             setError(error.message);
         } finally {
