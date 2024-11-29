@@ -19,12 +19,11 @@ const ShoppingCartPage = () => {
     useEffect(() => {
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
-            
         if (!token || !userStr) {
             setIsLoggedIn(false);
             return;
         }
-        
+
         try {
             const user = JSON.parse(userStr);
             setIsLoggedIn(!!user?.user_id && !!token);
@@ -38,40 +37,59 @@ const ShoppingCartPage = () => {
         return cart.reduce((total, item) => total + (item.price * (item.quantity || 1)), 0);
     };
 
+    const clearBasket = async (basketId) => {
+        const token = localStorage.getItem('token');
+        try {
+            const response = await fetch(`http://localhost:8000/basket/${basketId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (!response.ok) {
+                throw new Error('Failed to clear basket');
+            }
+            console.log('Basket cleared successfully');
+        } catch (error) {
+            console.error(error.message);
+            throw error;
+        }
+    };
+
     const handlePaymentSuccess = async () => {
         if (!isLoggedIn) {
             alert('Please log in to complete your purchase');
             navigate('/login');
             return;
         }
-
+    
         try {
             const userStr = localStorage.getItem('user');
             const token = localStorage.getItem('token');
-            
+    
             if (!userStr || !token) {
                 throw new Error('User data not found');
             }
-
+    
             const user = JSON.parse(userStr);
             if (!user.user_id) {
                 throw new Error('User ID not found');
             }
-
+    
             // Step 1: Get user's basket
             const basketResponse = await fetch(`http://localhost:8000/basket/${user.user_id}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
-
+    
             if (!basketResponse.ok) {
                 throw new Error('Failed to fetch basket');
             }
-
+    
             const basketData = await basketResponse.json();
             const basketId = basketData.basket_id;
-
+    
             // Step 2: Add items to basket
             for (const item of cart) {
                 const addItemResponse = await fetch(`http://localhost:8000/basket/${basketId}/add-item`, {
@@ -85,13 +103,13 @@ const ShoppingCartPage = () => {
                         quantity: item.quantity || 1
                     })
                 });
-
+    
                 if (!addItemResponse.ok) {
                     const error = await addItemResponse.json();
                     throw new Error(error.detail || 'Failed to add item to basket');
                 }
             }
-
+    
             // Step 3: Create order
             const orderResponse = await fetch('http://localhost:8000/orders/', {
                 method: 'POST',
@@ -103,37 +121,48 @@ const ShoppingCartPage = () => {
                     basket_id: basketId
                 })
             });
-
+    
             if (!orderResponse.ok) {
                 const error = await orderResponse.json();
                 throw new Error(error.detail || 'Failed to create order');
             }
-
+    
             const orderData = await orderResponse.json();
             setOrderId(orderData.order_id);
+    
+            // Step 4: Clear basket
+            try {
+                await clearBasket(basketId); 
+            } catch (error) {
+                console.warn('Failed to clear basket in frontend, but continuing:', error.message);
+            }
+    
+            // Step 5: Show invoice
             setShowPayment(false);
-            setShowInvoice(true); 
+            setShowInvoice(true);
+            clearCart(); 
         } catch (error) {
             alert(error.message);
             setShowPayment(false);
         }
     };
+    
 
     const handleProceedToPayment = () => {
         if (isProcessing) return;
-        
+
         setIsProcessing(true);
-        
+
         const token = localStorage.getItem('token');
         const userStr = localStorage.getItem('user');
-        
+
         if (!isLoggedIn) {
             alert('Please log in to proceed with payment');
             navigate('/login');
             setIsProcessing(false);
             return;
         }
-        
+
         setShowPayment(true);
     };
 
@@ -144,12 +173,8 @@ const ShoppingCartPage = () => {
 
     const handleCloseInvoice = () => {
         setShowInvoice(false);
-        clearCart(); 
-        navigate('/'); 
-
-    console.log('Order ID:', orderId);
-    console.log('Show Invoice:', showInvoice)
-            
+        clearCart();
+        navigate('/');
     };
 
     return (
@@ -201,14 +226,14 @@ const ShoppingCartPage = () => {
                         </>
                     )}
                     {showPayment && (
-                        <MockPayment 
+                        <MockPayment
                             onSuccess={handlePaymentSuccess}
                             onCancel={handlePaymentCancel}
                         />
                     )}
                     {showInvoice && (
-                        <InvoicePage 
-                            orderId={orderId} 
+                        <InvoicePage
+                            orderId={orderId}
                             onClose={handleCloseInvoice}
                         />
                     )}
