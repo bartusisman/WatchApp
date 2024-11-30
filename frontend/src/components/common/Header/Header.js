@@ -25,7 +25,6 @@ function Header() {
             setSearchQuery(''); // Clear search input after search
         }
     };
-    
 
     const handleLogout = () => {
         // Clear localStorage
@@ -53,6 +52,12 @@ function Header() {
                     className="nav-button list-watches"
                 >
                     Browse Watches
+                </button>
+                <button 
+                    onClick={() => navigate('/orders')} 
+                    className="nav-button my-orders"
+                >
+                    My Orders
                 </button>
             </div>
 
