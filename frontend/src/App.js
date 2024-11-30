@@ -9,6 +9,7 @@ import ShoppingCartPage from './pages/shoppingCartPage/ShoppingCartPage';
 import WatchesPage from './pages/watches/WatchesPage';
 import MockPayment from './pages/MockPayment/mockPayment';
 import CategoryWatchesPage from './pages/categoryWatchesPage/CategoryWatchesPage';
+import OrderPage from './pages/OrderPage/OrderPage'; 
 import { ShoppingCartProvider } from './context/ShoppingCartContext';
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
                         <Route path="/categories/:categoryId" element={<CategoryWatchesPage />} />
                         <Route path="/product/:id" element={<ProductPage />} />
                         <Route path="/mockPayment" element={<MockPayment />} />
+                        <Route path="/orders" element={<OrderPage />} /> {/* Yeni rota eklendi */}
                     </Routes>              
                 </Router>
             </ShoppingCartProvider>

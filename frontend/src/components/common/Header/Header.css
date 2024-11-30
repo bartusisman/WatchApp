@@ -238,3 +238,20 @@
         min-width: 120px;
     }
 }
+.nav-button.my-orders {
+    background-color: rgba(154, 205, 50, 0.9); /* Aynı arka plan */
+    border: 1px solid rgba(154, 205, 50, 0.9); /* Aynı çerçeve */
+    color: white; /* Aynı yazı rengi */
+    height: 36px;
+    padding: 0 24px;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(154, 205, 50, 0.15);
+    min-width: 130px;
+}
+
+.nav-button.my-orders:hover {
+    background-color: rgba(50, 130, 245, 0.9); /* Mavi arka plan */
+    border-color: rgba(50, 130, 245, 0.9); /* Mavi çerçeve */
+    transform: translateY(-1px);
+    box-shadow: 0 2px 12px rgba(50, 130, 245, 0.25); /* Mavi gölge */
+}

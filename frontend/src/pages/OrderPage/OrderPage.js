@@ -1,0 +1,100 @@
+import React, { useEffect, useState } from "react";
+import Header from "../../components/common/Header/Header";
+import "./OrderPage.css";
+
+const OrderPage = () => {
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const userId = localStorage.getItem("user_id");
+        if (!userId) {
+            setError("User is not logged in.");
+            setLoading(false);
+            return;
+        }
+
+        const fetchOrders = async () => {
+            try {
+                const response = await fetch(`/orders/user/${userId}`);
+                if (!response.ok) {
+                    throw new Error("Failed to fetch orders");
+                }
+                const data = await response.json();
+
+                const ordersWithDetails = await Promise.all(
+                    data.map(async (order) => {
+                        const itemsWithDetails = await Promise.all(
+                            order.items.map(async (item) => {
+                                const watchResponse = await fetch(`/watches/${item.watch_id}`);
+                                if (!watchResponse.ok) {
+                                    throw new Error("Failed to fetch watch details");
+                                }
+                                const watchData = await watchResponse.json();
+                                return { ...item, watchDetails: watchData };
+                            })
+                        );
+                        return { ...order, items: itemsWithDetails };
+                    })
+                );
+
+                setOrders(ordersWithDetails);
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchOrders();
+    }, []);
+
+    if (loading) {
+        return <div className="order-page">Loading...</div>;
+    }
+
+    if (error) {
+        return <div className="order-page error">{error}</div>;
+    }
+
+    return (
+        <div className="order-page">
+            <Header />
+            <div className="order-container">
+                <h1>My Orders</h1>
+                {orders.length === 0 ? (
+                    <p className="empty-orders">No orders found. Place an order!</p>
+                ) : (
+                    orders.map((order) => (
+                        <div key={order.order_id} className="order-card">
+                            <div className="order-header">Order #{order.order_id}</div>
+                            <div>
+                                <p className="order-total">Total Price: {order.total_price.toLocaleString()} TL</p>
+                                <p>Status: {order.status}</p>
+                                <p>Ordered At: {new Date(order.created_dt).toLocaleTimeString()}</p> {/* Tarih düzeltildi */}
+                            </div>
+                            <div className="order-items">
+                                {order.items.map((item) => (
+                                    <div key={item.order_item_id} className="order-item">
+                                        <img
+                                            src={`data:image/jpeg;base64,${item.watchDetails.image_data}`}
+                                            alt={item.watchDetails.model}
+                                        />
+                                        <div className="order-item-details">
+                                            <p className="order-item-title">{item.watchDetails.model}</p>
+                                            <p>Price: {item.watchDetails.price.toLocaleString()} TL</p>
+                                            <p>Quantity: {item.quantity}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default OrderPage;
