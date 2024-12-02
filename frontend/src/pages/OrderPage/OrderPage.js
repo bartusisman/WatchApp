@@ -71,8 +71,11 @@ const OrderPage = () => {
                             <div className="order-header">Order #{order.order_id}</div>
                             <div>
                                 <p className="order-total">Total Price: {order.total_price.toLocaleString()} TL</p>
+                                <p>Ordered At: {new Date(order.created_at.split('.')[0]).toLocaleString()}</p>
                                 <p>Status: {order.status}</p>
-                                <p>Ordered At: {new Date(order.created_dt).toLocaleTimeString()}</p> {/* Tarih düzeltildi */}
+                                <p>Status Updated At: {new Date(order.updated_at.split('.')[0]).toLocaleString()}</p>
+                                
+
                             </div>
                             <div className="order-items">
                                 {order.items.map((item) => (
