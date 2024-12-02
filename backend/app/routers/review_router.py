@@ -15,7 +15,11 @@ router = APIRouter(prefix="/reviews", tags=["reviews"])
 @router.get("/watch/{watch_id}", response_model=List[ReviewResponse])
 def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
     try:
-        reviews = db.query(Review).filter(Review.watch_id == watch_id).all()
+        reviews = (
+            db.query(Review)
+            .filter(Review.watch_id == watch_id, Review.status == "confirmed")
+            .all()
+        )
         if not reviews:
             return []  # Return an empty list if no reviews are found
         return reviews
