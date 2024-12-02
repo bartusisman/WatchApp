@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Header from "../../components/common/Header/Header";
 import "./OrderPage.css";
+import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
+import InvoicePage from '../InvoicePage/InvoicePage';
 
 const OrderPage = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 
     useEffect(() => {
         const userId = localStorage.getItem("user_id");
@@ -50,51 +53,87 @@ const OrderPage = () => {
         fetchOrders();
     }, []);
 
+    const handleToggleInvoice = (orderId) => {
+        setSelectedInvoiceId(selectedInvoiceId === orderId ? null : orderId);
+    };
+
     if (loading) {
-        return <div className="order-page">Loading...</div>;
+        return (
+            <div className="main-container">
+                <Header />
+                <LoadingSpinner />
+            </div>
+        );
     }
 
     if (error) {
-        return <div className="order-page error">{error}</div>;
+        return (
+            <div className="main-container">
+                <Header />
+                <div className="scrollable-container">
+                    <div className="content-wrapper">
+                        <div className="error">{error}</div>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (
-        <div className="order-page">
+        <div className="main-container">
             <Header />
-            <div className="order-container">
-                <h1>My Orders</h1>
-                {orders.length === 0 ? (
-                    <p className="empty-orders">No orders found. Place an order!</p>
-                ) : (
-                    orders.map((order) => (
-                        <div key={order.order_id} className="order-card">
-                            <div className="order-header">Order #{order.order_id}</div>
-                            <div>
-                                <p className="order-total">Total Price: {order.total_price.toLocaleString()} TL</p>
-                                <p>Ordered At: {new Date(order.created_at.split('.')[0]).toLocaleString()}</p>
-                                <p>Status: {order.status}</p>
-                                <p>Status Updated At: {new Date(order.updated_at.split('.')[0]).toLocaleString()}</p>
-                                
-
-                            </div>
-                            <div className="order-items">
-                                {order.items.map((item) => (
-                                    <div key={item.order_item_id} className="order-item">
-                                        <img
-                                            src={`data:image/jpeg;base64,${item.watchDetails.image_data}`}
-                                            alt={item.watchDetails.model}
-                                        />
-                                        <div className="order-item-details">
-                                            <p className="order-item-title">{item.watchDetails.model}</p>
-                                            <p>Price: {item.watchDetails.price.toLocaleString()} TL</p>
-                                            <p>Quantity: {item.quantity}</p>
-                                        </div>
+            <div className="scrollable-container">
+                <div className="content-wrapper">
+                    <div className="order-container">
+                        <h1>My Orders</h1>
+                        {orders.length === 0 ? (
+                            <p className="empty-orders">No orders found. Place an order!</p>
+                        ) : (
+                            orders.map((order) => (
+                                <div key={order.order_id} className="order-card">
+                                    <div className="order-header">Order #{order.order_id}</div>
+                                    <div className="order-info">
+                                        <p className="order-total">Total Price: {order.total_price.toLocaleString()} TL</p>
+                                        <p>Ordered At: {new Date(order.created_at.split('.')[0]).toLocaleString()}</p>
+                                        <p>Status: {order.status}</p>
+                                        <p>Status Updated At: {new Date(order.updated_at.split('.')[0]).toLocaleString()}</p>
                                     </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))
-                )}
+                                    <div className="order-items">
+                                        {order.items.map((item) => (
+                                            <div key={item.order_item_id} className="order-item">
+                                                <img
+                                                    src={`data:image/jpeg;base64,${item.watchDetails.image_data}`}
+                                                    alt={item.watchDetails.model}
+                                                />
+                                                <div className="order-item-details">
+                                                    <p className="order-item-title">{item.watchDetails.model}</p>
+                                                    <p>Price: {item.watchDetails.price.toLocaleString()} TL</p>
+                                                    <p>Quantity: {item.quantity}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="order-actions">
+                                        <button 
+                                            className="invoice-toggle-button"
+                                            onClick={() => handleToggleInvoice(order.order_id)}
+                                        >
+                                            {selectedInvoiceId === order.order_id ? 'Hide Invoice' : 'Show Invoice'}
+                                        </button>
+                                    </div>
+                                    {selectedInvoiceId === order.order_id && (
+                                        <div className="invoice-modal">
+                                            <InvoicePage 
+                                                orderId={order.order_id} 
+                                                onClose={() => setSelectedInvoiceId(null)}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
             </div>
         </div>
     );
