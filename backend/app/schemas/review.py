@@ -14,6 +14,7 @@ class ReviewResponse(ReviewBase):
     created_at: datetime
     reviewer_id: int
     watch_id: int
-
+    status: str  
+    
     class Config:
         from_attributes = True
