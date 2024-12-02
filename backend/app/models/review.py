@@ -12,6 +12,7 @@ class Review(Base):
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     reviewer_id = Column(Integer, ForeignKey('appuser.user_id'))
     watch_id = Column(Integer, ForeignKey('watch.watch_id'))
-
+    status = Column(String, default='pending')
+    
     reviewer = relationship('AppUser')
     watch = relationship('Watch', back_populates='reviews')
