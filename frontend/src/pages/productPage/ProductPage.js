@@ -32,6 +32,7 @@ function ProductPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
+    const [averageRating, setAverageRating] = useState(0);
 
     useEffect(() => {
         const fetchWatch = async () => {
@@ -88,6 +89,25 @@ function ProductPage() {
         };
 
         fetchBrandInfo();
+    }, [watchId]);
+
+    useEffect(() => {
+        const fetchReviews = async () => {
+            try {
+                const response = await fetch(`http://localhost:8000/reviews/watch/${watchId}`);
+                if (!response.ok) throw new Error("Failed to fetch reviews");
+
+                const reviews = await response.json();
+                if (reviews.length > 0) {
+                    const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+                    setAverageRating((totalRating / reviews.length).toFixed(1));
+                }
+            } catch (err) {
+                console.error("Error fetching reviews:", err);
+            }
+        };
+
+        fetchReviews();
     }, [watchId]);
 
     const handleBuyNow = () => {
@@ -180,6 +200,11 @@ function ProductPage() {
 
                         <div className="product-price">
                             <h2>{watch.price?.toLocaleString() || 0} TL</h2>
+                        </div>
+
+                        <div className="average-rating">
+                            <span className="rating-label">Average Rating:</span>
+                            <span className="rating-value">{averageRating} / 5</span>
                         </div>
 
                         <div className="product-details">

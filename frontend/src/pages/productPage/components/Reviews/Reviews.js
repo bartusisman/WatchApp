@@ -8,6 +8,7 @@ const Reviews = ({ watchId }) => {
   const [newReview, setNewReview] = useState({ rating: 0, comment: "" });
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState(null);
+  const [hasUserReviewed, setHasUserReviewed] = useState(false);
 
   const token = localStorage.getItem("token");
   const isLoggedIn = Boolean(token);
@@ -34,9 +35,23 @@ const Reviews = ({ watchId }) => {
     fetchReviews();
   }, [fetchReviews]);
 
+  useEffect(() => {
+    if (isLoggedIn && reviews.length > 0) {
+      const userReview = reviews.find(
+        review => review.reviewer_id === parseInt(loggedInUserId)
+      );
+      setHasUserReviewed(Boolean(userReview));
+    }
+  }, [reviews, loggedInUserId, isLoggedIn]);
+
   const handleAddReview = async () => {
     if (!isLoggedIn) {
       alert("Please log in to add a review.");
+      return;
+    }
+
+    if (hasUserReviewed) {
+      alert("You have already submitted a review for this watch.");
       return;
     }
 
@@ -71,6 +86,7 @@ const Reviews = ({ watchId }) => {
       // Reset form
       setNewReview({ rating: 0, comment: "" });
       setShowForm(false);
+      setHasUserReviewed(true);
     } catch (err) {
       setError("Failed to add review. Please try again.");
       console.error("Error adding review:", err);
@@ -98,6 +114,7 @@ const Reviews = ({ watchId }) => {
         setReviews(prevReviews => 
           prevReviews.filter(review => review.review_id !== reviewId)
         );
+        setHasUserReviewed(false);
       } else {
         throw new Error("Failed to delete review");
       }
@@ -176,45 +193,51 @@ const Reviews = ({ watchId }) => {
 
       {isLoggedIn && (
         <div className="add-review-section">
-          <h4 className="add-review-title">
-            Add a Review{" "}
-            <button
-              className="toggle-form-button"
-              onClick={() => setShowForm(prev => !prev)}
-              aria-expanded={showForm}
-            >
-              {showForm ? "−" : "+"}
-            </button>
-          </h4>
-          {showForm && (
-            <div className="review-form">
-              <div className="rating-field">
-                <label>Rating:</label>
-                <div className="star-rating-input">
-                  {renderStarRatingInput()}
+          {hasUserReviewed ? (
+            <p className="review-notice">You have already submitted a review for this watch.</p>
+          ) : (
+            <>
+              <h4 className="add-review-title">
+                Add a Review{" "}
+                <button
+                  className="toggle-form-button"
+                  onClick={() => setShowForm(prev => !prev)}
+                  aria-expanded={showForm}
+                >
+                  {showForm ? "−" : "+"}
+                </button>
+              </h4>
+              {showForm && (
+                <div className="review-form">
+                  <div className="rating-field">
+                    <label>Rating:</label>
+                    <div className="star-rating-input">
+                      {renderStarRatingInput()}
+                    </div>
+                  </div>
+                  <div className="comment-field">
+                    <label htmlFor="review-comment">Comment:</label>
+                    <textarea
+                      id="review-comment"
+                      value={newReview.comment}
+                      onChange={(e) => setNewReview(prev => ({
+                        ...prev,
+                        comment: e.target.value
+                      }))}
+                      placeholder="Write your review here..."
+                      className="review-textarea"
+                    />
+                  </div>
+                  <button 
+                    className="submit-review-button"
+                    onClick={handleAddReview}
+                    disabled={newReview.rating === 0}
+                  >
+                    Submit Review
+                  </button>
                 </div>
-              </div>
-              <div className="comment-field">
-                <label htmlFor="review-comment">Comment:</label>
-                <textarea
-                  id="review-comment"
-                  value={newReview.comment}
-                  onChange={(e) => setNewReview(prev => ({
-                    ...prev,
-                    comment: e.target.value
-                  }))}
-                  placeholder="Write your review here..."
-                  className="review-textarea"
-                />
-              </div>
-              <button 
-                className="submit-review-button"
-                onClick={handleAddReview}
-                disabled={newReview.rating === 0}
-              >
-                Submit Review
-              </button>
-            </div>
+              )}
+            </>
           )}
         </div>
       )}

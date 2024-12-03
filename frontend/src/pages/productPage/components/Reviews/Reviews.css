@@ -231,6 +231,16 @@
         margin: 12px 0;
     }
 }
+
+.review-notice {
+    background-color: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    color: #666;
+    text-align: center;
+    margin: 16px 0;
+    border: 1px solid #e0e0e0;
+}
   
   
   
