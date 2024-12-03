@@ -7,6 +7,7 @@ from app.models.user import AppUser
 from app.schemas.review import ReviewBase, ReviewCreate, ReviewResponse 
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
+from app.models.order import Order, OrderItem
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
@@ -35,6 +36,25 @@ def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
         ]
 
         return processed_reviews
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+@router.get("/watch/{watch_id}/check-purchase", status_code=status.HTTP_200_OK)
+def check_user_purchase(watch_id: int, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)) -> bool:
+    try:
+        order_item = (
+            db.query(OrderItem)
+            .join(Order, OrderItem.order_id == Order.order_id)
+            .filter(
+                Order.user_id == current_user.user_id,
+                OrderItem.watch_id == watch_id,
+                Order.status == "delivered" 
+            )
+            .first()
+        )
+        
+        return bool(order_item)
+    
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
