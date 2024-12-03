@@ -17,12 +17,25 @@ def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
     try:
         reviews = (
             db.query(Review)
-            .filter(Review.watch_id == watch_id, Review.status == "confirmed")
+            .filter(
+                Review.watch_id == watch_id,
+                Review.status.in_(["confirmed", "pending"])
+            )
             .all()
         )
         if not reviews:
-            return []  # Return an empty list if no reviews are found
-        return reviews
+            return []
+
+        # Process reviews: replace comment with blank string for pending reviews
+        processed_reviews = [
+            {
+                **review.__dict__,
+                "comment": "" if review.status == "pending" else review.comment
+            }
+            for review in reviews
+        ]
+
+        return processed_reviews
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
