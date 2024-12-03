@@ -30,7 +30,7 @@ function WatchesPage() {
             } else if (priceSort === 'desc') {
                 return result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
             } else if (popularitySort) {
-                return result.sort((a, b) => (b.views || 0) - (a.views || 0));
+                return result.sort((a, b) => (b.reviews?.length || 0) - (a.reviews?.length || 0));
             }
         }
         return result;
@@ -47,12 +47,14 @@ function WatchesPage() {
                 params.append('query', searchQuery.trim());
                 url += `/search?${params.toString()}`;
             } else {
-                url += '/filter';
-                if (sortParams.sort_by_price) {
-                    params.append('sort_by_price', sortParams.sort_by_price);
-                }
                 if (sortParams.sort_by_popularity) {
-                    params.append('sort_by_popularity', 'desc');
+                    url += '/popular';
+                    params.append('sort_by', 'desc');
+                } else {
+                    url += '/filter';
+                    if (sortParams.sort_by_price) {
+                        params.append('sort_by_price', sortParams.sort_by_price);
+                    }
                 }
                 if (params.toString()) {
                     url += `?${params.toString()}`;
@@ -98,10 +100,10 @@ function WatchesPage() {
 
         if (!searchQuery.trim()) {
             fetchWatches({
-                sort_by_popularity: !popularitySort
+                sort_by_popularity: true
             });
         }
-    }, [fetchWatches, popularitySort, searchQuery]);
+    }, [fetchWatches, searchQuery]);
 
     const handleWatchClick = (id) => {
         navigate(`/productpage/${id}`);
