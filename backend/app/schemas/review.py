@@ -9,12 +9,17 @@ class ReviewBase(BaseModel):
 class ReviewCreate(ReviewBase):
     watch_id: int
 
-class ReviewResponse(ReviewBase):
+class ReviewResponse(BaseModel):
     review_id: int
+    rating: int
+    comment: str
     created_at: datetime
     reviewer_id: int
-    watch_id: int
-    status: str  
+    reviewer_username: str  # Add this field
+    status: str
+
+    class Config:
+        orm_mode = True 
     
     class Config:
         from_attributes = True

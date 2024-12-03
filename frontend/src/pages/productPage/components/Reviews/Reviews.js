@@ -1,60 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import PropTypes from "prop-types";
 import "./Reviews.css";
 
 const Reviews = ({ watchId }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [userMap, setUserMap] = useState({});
   const [newReview, setNewReview] = useState({ rating: 0, comment: "" });
   const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState(null);
 
-  const isLoggedIn = localStorage.getItem("token");
-  const loggedInUsername = localStorage.getItem("username");
+  const token = localStorage.getItem("token");
+  const isLoggedIn = Boolean(token);
+  const loggedInUserId = localStorage.getItem("user_id");
 
-  // Yorumları ve kullanıcı bilgilerini yükle
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
       const response = await fetch(`http://localhost:8000/reviews/watch/${watchId}`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch reviews");
-      }
+      if (!response.ok) throw new Error("Failed to fetch reviews");
+
       const data = await response.json();
-
-      const reviewerIds = [...new Set(data.map((review) => review.reviewer_id))];
-
-      const userFetchPromises = reviewerIds.map(async (id) => {
-        const userResponse = await fetch(`http://localhost:8000/users/${id}`);
-        if (!userResponse.ok) {
-          return { id, username: "Unknown Author" };
-        }
-        const userData = await userResponse.json();
-        return { id, username: userData.username };
-      });
-
-      const userList = await Promise.all(userFetchPromises);
-      const userMapping = {};
-      userList.forEach((user) => {
-        userMapping[user.id] = user.username;
-      });
-
-      setUserMap(userMapping);
-
-      const reviewsWithAuthors = data.map((review) => ({
-        ...review,
-        author: userMapping[review.reviewer_id] || "Unknown Author",
-      }));
-
-      setReviews(reviewsWithAuthors);
+      setReviews(data);
     } catch (err) {
-      console.error(err.message);
+      setError("Failed to load reviews. Please try again later.");
+      console.error("Error fetching reviews:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [watchId]);
 
   useEffect(() => {
     fetchReviews();
-  }, [watchId]);
+  }, [fetchReviews]);
 
   const handleAddReview = async () => {
     if (!isLoggedIn) {
@@ -63,7 +41,7 @@ const Reviews = ({ watchId }) => {
     }
 
     if (newReview.rating === 0) {
-      alert("Please select a rating.");
+      alert("Please select a rating before submitting.");
       return;
     }
 
@@ -72,13 +50,12 @@ const Reviews = ({ watchId }) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           rating: newReview.rating,
           comment: newReview.comment,
           watch_id: parseInt(watchId, 10),
-          reviewer_id: loggedInUsername,
         }),
       });
 
@@ -86,13 +63,17 @@ const Reviews = ({ watchId }) => {
         throw new Error("Failed to add review");
       }
 
+      const addedReview = await response.json();
+      
+      // Update reviews state by adding the new review while preserving existing ones
+      setReviews(prevReviews => [...prevReviews, addedReview]);
+      
+      // Reset form
       setNewReview({ rating: 0, comment: "" });
       setShowForm(false);
-
-      // Yeni yorumdan sonra listeyi güncelle
-      await fetchReviews();
     } catch (err) {
-      console.error(err.message);
+      setError("Failed to add review. Please try again.");
+      console.error("Error adding review:", err);
     }
   };
 
@@ -109,37 +90,43 @@ const Reviews = ({ watchId }) => {
       const response = await fetch(`http://localhost:8000/reviews/${reviewId}`, {
         method: "DELETE",
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
       if (response.status === 204) {
-        await fetchReviews(); // Silindikten sonra listeyi güncelle
+        setReviews(prevReviews => 
+          prevReviews.filter(review => review.review_id !== reviewId)
+        );
       } else {
         throw new Error("Failed to delete review");
       }
     } catch (err) {
-      console.error(err.message);
-      alert("An error occurred while trying to delete the review.");
+      setError("Failed to delete review. Please try again.");
+      console.error("Error deleting review:", err);
     }
   };
 
   const renderStars = (rating) => {
-    const totalStars = 5;
-    return Array.from({ length: totalStars }, (_, index) => (
-      <span key={index} className={`star ${index < rating ? "filled" : ""}`}>
+    return Array.from({ length: 5 }, (_, index) => (
+      <span 
+        key={index} 
+        className={`star ${index < rating ? "filled" : ""}`}
+        aria-label={`${index < rating ? "filled" : "empty"} star`}
+      >
         ★
       </span>
     ));
   };
 
   const renderStarRatingInput = () => {
-    const totalStars = 5;
-    return Array.from({ length: totalStars }, (_, index) => (
+    return Array.from({ length: 5 }, (_, index) => (
       <span
         key={index}
         className={`star-input ${index < newReview.rating ? "filled" : ""}`}
-        onClick={() => setNewReview((prev) => ({ ...prev, rating: index + 1 }))}
+        onClick={() => setNewReview(prev => ({ ...prev, rating: index + 1 }))}
+        role="button"
+        aria-label={`Rate ${index + 1} stars`}
       >
         ★
       </span>
@@ -152,60 +139,79 @@ const Reviews = ({ watchId }) => {
 
       {loading ? (
         <p>Loading reviews...</p>
+      ) : error ? (
+        <p className="error-message">{error}</p>
       ) : reviews.length === 0 ? (
         <p>No reviews yet. Be the first to review!</p>
       ) : (
-        reviews.map((review) => (
-          <div key={review.id} className="review">
-            <div className="review-header">
-              <strong>{review.author}</strong>
-              <span className="review-date">
-                {new Date(review.created_at).toLocaleString()}
-              </span>
-            </div>
-            <div className="star-rating-container">{renderStars(review.rating)}</div>
-            <p className="review-comment">{review.comment}</p>
-            <div className="review-details">
-              {isLoggedIn && review.author === loggedInUsername && (
-                <button
-                  className="delete-button"
-                  onClick={() => handleDeleteReview(review.review_id)}
-                >
-                  Delete
-                </button>
+        <div className="reviews-list">
+          {reviews.map((review) => (
+            <div key={review.review_id} className="review">
+              <div className="review-header">
+                <strong>{review.reviewer_username || "Anonymous"}</strong>
+                <span className="review-date">
+                  {new Date(review.created_at).toLocaleDateString()}
+                </span>
+              </div>
+              <div className="star-rating-container">
+                {renderStars(review.rating)}
+              </div>
+              {review.status !== "pending" && (
+                <p className="review-comment">{review.comment}</p>
+              )}
+              {isLoggedIn && review.reviewer_id === parseInt(loggedInUserId) && (
+                <div className="review-actions">
+                  <button
+                    className="delete-button"
+                    onClick={() => handleDeleteReview(review.review_id)}
+                  >
+                    Delete Review
+                  </button>
+                </div>
               )}
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
 
       {isLoggedIn && (
         <div className="add-review-section">
           <h4 className="add-review-title">
             Add a Review{" "}
-            <span
-              className="toggle-form-symbol"
-              onClick={() => setShowForm((prev) => !prev)}
+            <button
+              className="toggle-form-button"
+              onClick={() => setShowForm(prev => !prev)}
+              aria-expanded={showForm}
             >
-              {showForm ? "-" : "+"}
-            </span>
+              {showForm ? "−" : "+"}
+            </button>
           </h4>
           {showForm && (
             <div className="review-form">
-              <label>
-                Rating:
-                <div className="star-rating-container">{renderStarRatingInput()}</div>
-              </label>
-              <label>
-                Comment:
+              <div className="rating-field">
+                <label>Rating:</label>
+                <div className="star-rating-input">
+                  {renderStarRatingInput()}
+                </div>
+              </div>
+              <div className="comment-field">
+                <label htmlFor="review-comment">Comment:</label>
                 <textarea
+                  id="review-comment"
                   value={newReview.comment}
-                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                  onChange={(e) => setNewReview(prev => ({
+                    ...prev,
+                    comment: e.target.value
+                  }))}
                   placeholder="Write your review here..."
                   className="review-textarea"
-                ></textarea>
-              </label>
-              <button className="submit-review-button" onClick={handleAddReview}>
+                />
+              </div>
+              <button 
+                className="submit-review-button"
+                onClick={handleAddReview}
+                disabled={newReview.rating === 0}
+              >
                 Submit Review
               </button>
             </div>
@@ -214,6 +220,10 @@ const Reviews = ({ watchId }) => {
       )}
     </div>
   );
+};
+
+Reviews.propTypes = {
+  watchId: PropTypes.string.isRequired,
 };
 
 export default Reviews;
