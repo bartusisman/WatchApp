@@ -133,7 +133,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         total_price += watch.price * item.quantity
 
     # Create the order
-    order = Order(user_id=basket.user_id, total_price=total_price, status="Processing")
+    order = Order(user_id=basket.user_id, total_price=total_price, status="processing")
     db.add(order)
     db.flush()  # Generate order_id
 
