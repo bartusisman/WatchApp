@@ -45,15 +45,19 @@ const ShoppingCartPage = () => {
             const response = await fetch(`http://localhost:8000/basket/${basketId}`, {
                 method: 'DELETE',
                 headers: {
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
                 }
             });
+            
             if (!response.ok) {
-                throw new Error('Failed to clear basket');
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'Failed to clear basket');
             }
+            
             console.log('Basket cleared successfully');
         } catch (error) {
-            console.error(error.message);
+            console.error('Error clearing basket:', error.message);
             throw error;
         }
     };
@@ -64,34 +68,36 @@ const ShoppingCartPage = () => {
             navigate('/login');
             return;
         }
-    
+
+        setIsProcessing(true);
+        
         try {
             const userStr = localStorage.getItem('user');
             const token = localStorage.getItem('token');
-    
+
             if (!userStr || !token) {
                 throw new Error('User data not found');
             }
-    
+
             const user = JSON.parse(userStr);
             if (!user.user_id) {
                 throw new Error('User ID not found');
             }
-    
+
             // Step 1: Get user's basket
             const basketResponse = await fetch(`http://localhost:8000/basket/${user.user_id}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
-    
+
             if (!basketResponse.ok) {
                 throw new Error('Failed to fetch basket');
             }
-    
+
             const basketData = await basketResponse.json();
             const basketId = basketData.basket_id;
-    
+
             // Step 2: Add items to basket
             for (const item of cart) {
                 const addItemResponse = await fetch(`http://localhost:8000/basket/${basketId}/add-item`, {
@@ -105,13 +111,13 @@ const ShoppingCartPage = () => {
                         quantity: item.quantity || 1
                     })
                 });
-    
+
                 if (!addItemResponse.ok) {
                     const error = await addItemResponse.json();
                     throw new Error(error.detail || 'Failed to add item to basket');
                 }
             }
-    
+
             // Step 3: Create order
             const orderResponse = await fetch('http://localhost:8000/orders/', {
                 method: 'POST',
@@ -123,32 +129,39 @@ const ShoppingCartPage = () => {
                     basket_id: basketId
                 })
             });
-    
+
             if (!orderResponse.ok) {
                 const error = await orderResponse.json();
                 throw new Error(error.detail || 'Failed to create order');
             }
-    
+
             const orderData = await orderResponse.json();
-            setOrderId(orderData.order_id);
-    
-            // Step 4: Clear basket
+
+            // Step 4: Clear basket and update states
             try {
-                await clearBasket(basketId); 
+                await clearBasket(basketId);
+                // Only proceed with state updates if basket clearing was successful
+                setOrderId(orderData.order_id);
+                setShowPayment(false);
+                setShowInvoice(true);
+                clearCart(); // Clear the frontend cart
+                setIsProcessing(false);
             } catch (error) {
-                console.warn('Failed to clear basket in frontend, but continuing:', error.message);
+                console.error('Error clearing basket:', error);
+                // Still show the invoice even if basket clearing failed
+                setOrderId(orderData.order_id);
+                setShowPayment(false);
+                setShowInvoice(true);
+                clearCart(); // Clear the frontend cart anyway
+                setIsProcessing(false);
             }
-    
-            // Step 5: Show invoice
-            setShowPayment(false);
-            setShowInvoice(true);
-            clearCart(); 
+
         } catch (error) {
+            setIsProcessing(false);
             alert(error.message);
             setShowPayment(false);
         }
     };
-    
 
     const handleProceedToPayment = () => {
         if (isProcessing) return;
@@ -169,8 +182,7 @@ const ShoppingCartPage = () => {
 
     const handleCloseInvoice = () => {
         setShowInvoice(false);
-        clearCart();
-        navigate('/');
+        navigate('/orders');
     };
 
     const handleAddressSubmit = async (addressData) => {
@@ -189,64 +201,75 @@ const ShoppingCartPage = () => {
             <Header />
             <div className="shopping-cart-container">
                 <div className="cart-content">
-                    <h1>Shopping Cart</h1>
-                    {cart.length === 0 ? (
-                        <p className="empty-cart">Your cart is empty. Add some items!</p>
+                    {showInvoice ? (
+                        <div className="invoice-modal">
+                            <InvoicePage 
+                                orderId={orderId} 
+                                onClose={handleCloseInvoice}
+                            />
+                        </div>
                     ) : (
                         <>
-                            <div className="cart-items-list">
-                                {cart.map((item) => (
-                                    <CartItem key={item.watch_id} item={item} />
-                                ))}
-                            </div>
-                            <div className="cart-summary">
-                                <div className="cart-total">
-                                    <span>Total:</span>
-                                    <span>{calculateTotal().toLocaleString()} TL</span>
-                                </div>
-                                <div className="cart-actions">
-                                    {!showPayment && !showInvoice && (
-                                        <>
-                                            <button
-                                                className="proceed-payment-button"
-                                                onClick={handleProceedToPayment}
-                                                disabled={isProcessing}
-                                            >
-                                                <div className="button-content">
-                                                    <span className="button-text">
-                                                        {isProcessing ? 'Processing Payment' : 'Proceed to Payment'}
-                                                    </span>
-                                                    {isProcessing && <div className="loading-spinner" />}
-                                                </div>
-                                            </button>
-                                            <button
-                                                className="clear-cart-button"
-                                                onClick={clearCart}
-                                                disabled={isProcessing}
-                                            >
-                                                Clear Cart
-                                            </button>
-                                        </>
+                            <h1>Shopping Cart</h1>
+                            {cart.length === 0 ? (
+                                <p className="empty-cart">Your cart is empty. Add some items!</p>
+                            ) : (
+                                <>
+                                    <div className="cart-items-list">
+                                        {cart.map((item) => (
+                                            <CartItem key={item.watch_id} item={item} />
+                                        ))}
+                                    </div>
+                                    <div className="cart-summary">
+                                        <div className="cart-total">
+                                            <span>Total:</span>
+                                            <span>{calculateTotal().toLocaleString()} TL</span>
+                                        </div>
+                                        <div className="cart-actions">
+                                            {!showPayment && !showInvoice && (
+                                                <>
+                                                    <button
+                                                        className="proceed-payment-button"
+                                                        onClick={handleProceedToPayment}
+                                                        disabled={isProcessing}
+                                                    >
+                                                        <div className="button-content">
+                                                            <span className="button-text">
+                                                                {isProcessing ? 'Processing Payment' : 'Proceed to Payment'}
+                                                            </span>
+                                                            {isProcessing && <div className="loading-spinner" />}
+                                                        </div>
+                                                    </button>
+                                                    <button
+                                                        className="clear-cart-button"
+                                                        onClick={clearCart}
+                                                        disabled={isProcessing}
+                                                    >
+                                                        Clear Cart
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {showAddress && (
+                                        <AddressForm
+                                            onSubmit={handleAddressSubmit}
+                                            onCancel={handleAddressCancel}
+                                        />
                                     )}
-                                </div>
-                            </div>
-                            {showAddress && (
-                                <AddressForm
-                                    onSubmit={handleAddressSubmit}
-                                    onCancel={handleAddressCancel}
-                                />
-                            )}
-                            {showPayment && (
-                                <MockPayment
-                                    onSuccess={handlePaymentSuccess}
-                                    onCancel={handlePaymentCancel}
-                                />
-                            )}
-                            {showInvoice && (
-                                <InvoicePage
-                                    orderId={orderId}
-                                    onClose={handleCloseInvoice}
-                                />
+                                    {showPayment && (
+                                        <MockPayment
+                                            onSuccess={handlePaymentSuccess}
+                                            onCancel={handlePaymentCancel}
+                                        />
+                                    )}
+                                    {showInvoice && (
+                                        <InvoicePage
+                                            orderId={orderId}
+                                            onClose={handleCloseInvoice}
+                                        />
+                                    )}
+                                </>
                             )}
                         </>
                     )}
