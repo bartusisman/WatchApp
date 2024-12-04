@@ -9,6 +9,7 @@ const Reviews = ({ watchId }) => {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState(null);
   const [hasUserReviewed, setHasUserReviewed] = useState(false);
+  const [hasPurchased, setHasPurchased] = useState(false);
 
   const token = localStorage.getItem("token");
   const isLoggedIn = Boolean(token);
@@ -44,9 +45,40 @@ const Reviews = ({ watchId }) => {
     }
   }, [reviews, loggedInUserId, isLoggedIn]);
 
+  const checkPurchaseStatus = useCallback(async () => {
+    if (!isLoggedIn) return;
+    
+    try {
+      const response = await fetch(
+        `http://localhost:8000/reviews/watch/${watchId}/check-purchase`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      
+      if (!response.ok) throw new Error("Failed to verify purchase status");
+      const hasPurchased = await response.json();
+      setHasPurchased(hasPurchased);
+    } catch (err) {
+      console.error("Error checking purchase status:", err);
+      setHasPurchased(false);
+    }
+  }, [watchId, isLoggedIn, token]);
+
+  useEffect(() => {
+    checkPurchaseStatus();
+  }, [checkPurchaseStatus]);
+
   const handleAddReview = async () => {
     if (!isLoggedIn) {
       alert("Please log in to add a review.");
+      return;
+    }
+
+    if (!hasPurchased) {
+      alert("You need to purchase this watch before leaving a review.");
       return;
     }
 
@@ -195,6 +227,10 @@ const Reviews = ({ watchId }) => {
         <div className="add-review-section">
           {hasUserReviewed ? (
             <p className="review-notice">You have already submitted a review for this watch.</p>
+          ) : !hasPurchased ? (
+            <p className="review-notice warning">
+              You need to purchase this watch before leaving a review.
+            </p>
           ) : (
             <>
               <h4 className="add-review-title">

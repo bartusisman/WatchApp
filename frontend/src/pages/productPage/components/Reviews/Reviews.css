@@ -241,6 +241,12 @@
     margin: 16px 0;
     border: 1px solid #e0e0e0;
 }
+
+.review-notice.warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border-color: #ffeeba;
+}
   
   
   
