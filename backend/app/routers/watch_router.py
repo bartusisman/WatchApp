@@ -12,12 +12,14 @@ from fastapi import Query
 from typing import Optional,List
 from decimal import Decimal
 from sqlalchemy import or_, func
+from fastapi_cache.decorator import cache
 
 router = APIRouter(prefix="/watches", tags=["watches"])
 logger = logging.getLogger("watch_router")
 
 
 @router.get("/search", response_model=List[WatchResponse])  # Search wwatch by model or description
+@cache(expire=3600) 
 def search_watches(
     query: str = Query(..., description="Search query for model or description"),
     db: Session = Depends(get_db)
@@ -42,6 +44,7 @@ def search_watches(
 
 
 @router.get("/filter", response_model=List[WatchResponse])
+@cache(expire=3600) 
 def filter_watches(
     brand_id: Optional[int] = Query(None),
     category_id: Optional[int] = Query(None),
@@ -91,6 +94,7 @@ def filter_watches(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
     
 @router.get("/popular", response_model=List[WatchResponse])
+@cache(expire=3600) 
 def get_popular_watches(
     sort_by: str = Query("desc", regex="^(asc|desc)$"),
     db: Session = Depends(get_db)
@@ -156,6 +160,7 @@ def get_all_case_materials(db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=list[WatchResponse])  # Get all watches
+@cache(expire=3600) 
 def get_all_watches(db: Session = Depends(get_db)):
     try:
         watches = db.query(Watch).all()
@@ -177,6 +182,7 @@ def get_all_categories(db: Session = Depends(get_db)):
 
 
 @router.get("/{watch_id}", response_model=WatchResponse)  # Get a specific watch
+@cache(expire=3600) 
 def get_watch(watch_id: int, db: Session = Depends(get_db)):
     try:
         watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
@@ -249,6 +255,7 @@ def test_watch_table(db: Session = Depends(get_db)):
     
 
 @router.get("/getBrandAndModel/{watch_id}", response_model=WatchBrandResponse)
+@cache(expire=3600) 
 def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
     watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
     
@@ -263,6 +270,7 @@ def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
     
 
 @router.get("/categories/{category_id}/watches", response_model=List[WatchResponse])  # Get watches of a specific category
+@cache(expire=3600)
 def get_watches_by_category(category_id: int, db: Session = Depends(get_db)):
     try:
         watches = db.query(Watch)\

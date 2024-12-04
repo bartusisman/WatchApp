@@ -18,3 +18,5 @@ pytest-asyncio
 httpx
 Faker
 pytest-mock
+fastapi-cache2
+redis
