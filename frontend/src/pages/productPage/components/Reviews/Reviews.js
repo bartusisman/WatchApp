@@ -54,6 +54,9 @@ const Reviews = ({ watchId }) => {
         {
           headers: {
             Authorization: `Bearer ${token}`,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
           },
         }
       );
@@ -68,8 +71,26 @@ const Reviews = ({ watchId }) => {
   }, [watchId, isLoggedIn, token]);
 
   useEffect(() => {
-    checkPurchaseStatus();
-  }, [checkPurchaseStatus]);
+    const checkAndRefresh = async () => {
+        await checkPurchaseStatus();
+        await fetchReviews();
+    };
+
+    checkAndRefresh();
+
+    // Add visibility change listener
+    const handleVisibilityChange = () => {
+        if (document.visibilityState === 'visible') {
+            checkAndRefresh();
+        }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [checkPurchaseStatus, fetchReviews]);
 
   const handleAddReview = async () => {
     if (!isLoggedIn) {

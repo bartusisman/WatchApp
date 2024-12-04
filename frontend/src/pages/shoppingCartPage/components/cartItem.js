@@ -12,7 +12,13 @@ const CartItem = ({ item }) => {
     useEffect(() => {
         const fetchBrandAndModel = async () => {
             try {
-                const response = await fetch(`http://localhost:8000/watches/getBrandAndModel/${item.watch_id}`);
+                const response = await fetch(`http://localhost:8000/watches/getBrandAndModel/${item.watch_id}`, {
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                });
                 if (!response.ok) throw new Error('Failed to fetch brand and model');
                 const data = await response.json();
                 setBrand(data.brand);

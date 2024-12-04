@@ -52,12 +52,18 @@ function ProductPage() {
                         stock: 10,
                     });
                 } else {
-                    const response = await fetch(`http://localhost:8000/watches/${watchId}`);
+                    const response = await fetch(`http://localhost:8000/watches/${watchId}`, {
+                        headers: {
+                            'Cache-Control': 'no-cache, no-store, must-revalidate',
+                            'Pragma': 'no-cache',
+                            'Expires': '0'
+                        }
+                    });
+                    
                     if (!response.ok) {
                         throw new Error(`Failed to fetch watch (Status: ${response.status})`);
                     }
                     const data = await response.json();
-                    // Ensure price is a number
                     const parsedData = {
                         ...data,
                         price: parseFloat(data.price),
@@ -74,6 +80,22 @@ function ProductPage() {
         };
 
         fetchWatch();
+        
+        // Refresh data periodically and on visibility change
+        const refreshInterval = setInterval(fetchWatch, 30000);
+        
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchWatch();
+            }
+        };
+        
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        
+        return () => {
+            clearInterval(refreshInterval);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, [watchId]);
 
     useEffect(() => {

@@ -6,7 +6,7 @@ import { MdPendingActions } from 'react-icons/md';
 const getStatusIndex = (status) => {
     const statusMap = {
         'processing': 0,
-        'in-transit': 1,
+        'transit': 1,
         'delivered': 2
     };
     return statusMap[status.toLowerCase()] || 0;
