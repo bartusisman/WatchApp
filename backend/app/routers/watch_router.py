@@ -182,7 +182,6 @@ def get_all_categories(db: Session = Depends(get_db)):
 
 
 @router.get("/{watch_id}", response_model=WatchResponse)  # Get a specific watch
-@cache(expire=3600) 
 def get_watch(watch_id: int, db: Session = Depends(get_db)):
     try:
         watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
