@@ -1,0 +1,153 @@
+.address-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 600px;
+    background-color: #f9f9f9;
+    margin: 0;
+    padding: 20px;
+}
+
+.address-card {
+    width: 420px;
+    min-width: 320px;
+    padding: 30px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.address-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.address-header h1 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.address-title {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.address-title .location-image {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 24px;
+    object-fit: contain;
+}
+
+.address-title h2 {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-top: 8px;
+}
+
+.address-form-group {
+    margin-bottom: 15px;
+}
+
+.address-form-group label {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+    color: #555;
+}
+
+.address-form-group input,
+.address-form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.address-form-group input {
+    height: 40px;
+}
+
+.address-form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.address-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.half-width {
+    width: 48%;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
+}
+
+.address-submit-button {
+    position: relative;
+    width: 100%;
+    padding: 12px;
+    background-color: #4caf50;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    height: 44px;
+    margin-top: 20px;
+}
+
+.address-submit-button:hover {
+    background-color: #45a049;
+}
+
+.address-submit-button:disabled {
+    background-color: #7fba82;
+    cursor: not-allowed;
+}
+
+.cancel-button {
+    background: none;
+    border: none;
+    color: #ff5a5f;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+@media screen and (max-width: 48em) {
+    .address-card {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .address-header h1 {
+        font-size: 20px;
+    }
+
+    .address-title h2 {
+        font-size: 18px;
+    }
+
+    .address-form-group input {
+        font-size: 14px;
+        height: 36px;
+    }
+} 

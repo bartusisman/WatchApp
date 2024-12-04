@@ -6,6 +6,7 @@ import CartItem from './components/cartItem';
 import MockPayment from '../MockPayment/mockPayment';
 import InvoicePage from '../InvoicePage/InvoicePage';
 import { useNavigate } from 'react-router-dom';
+import AddressForm from '../AddressForm/AddressForm';
 
 const ShoppingCartPage = () => {
     const { cart, clearCart } = useShoppingCart();
@@ -14,6 +15,7 @@ const ShoppingCartPage = () => {
     const [orderId, setOrderId] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [showAddress, setShowAddress] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -151,19 +153,13 @@ const ShoppingCartPage = () => {
     const handleProceedToPayment = () => {
         if (isProcessing) return;
 
-        setIsProcessing(true);
-
-        const token = localStorage.getItem('token');
-        const userStr = localStorage.getItem('user');
-
         if (!isLoggedIn) {
             alert('Please log in to proceed with payment');
             navigate('/login');
-            setIsProcessing(false);
             return;
         }
 
-        setShowPayment(true);
+        setShowAddress(true);
     };
 
     const handlePaymentCancel = () => {
@@ -175,6 +171,17 @@ const ShoppingCartPage = () => {
         setShowInvoice(false);
         clearCart();
         navigate('/');
+    };
+
+    const handleAddressSubmit = async (addressData) => {
+        console.log('Address submitted:', addressData);
+        setShowAddress(false);
+        setShowPayment(true);
+    };
+
+    const handleAddressCancel = () => {
+        setShowAddress(false);
+        setIsProcessing(false);
     };
 
     return (
@@ -223,19 +230,25 @@ const ShoppingCartPage = () => {
                                     )}
                                 </div>
                             </div>
+                            {showAddress && (
+                                <AddressForm
+                                    onSubmit={handleAddressSubmit}
+                                    onCancel={handleAddressCancel}
+                                />
+                            )}
+                            {showPayment && (
+                                <MockPayment
+                                    onSuccess={handlePaymentSuccess}
+                                    onCancel={handlePaymentCancel}
+                                />
+                            )}
+                            {showInvoice && (
+                                <InvoicePage
+                                    orderId={orderId}
+                                    onClose={handleCloseInvoice}
+                                />
+                            )}
                         </>
-                    )}
-                    {showPayment && (
-                        <MockPayment
-                            onSuccess={handlePaymentSuccess}
-                            onCancel={handlePaymentCancel}
-                        />
-                    )}
-                    {showInvoice && (
-                        <InvoicePage
-                            orderId={orderId}
-                            onClose={handleCloseInvoice}
-                        />
                     )}
                 </div>
             </div>
