@@ -27,15 +27,21 @@ function Header() {
     };
 
     const handleLogout = () => {
-        // Clear localStorage
+        // Clear all user-related data from localStorage
         localStorage.removeItem('token');
         localStorage.removeItem('username');
+        localStorage.removeItem('user');
+        localStorage.removeItem('user_id');
+        
+        // Update state
         setIsLoggedIn(false);
         setUsername('');
+        
         // Optional: Show a toast or notification
         alert('Signing out...');
-        // Redirect to home page
-        navigate('/');
+        
+        // Redirect to home page and force a page refresh
+        window.location.href = '/';
     };
 
     return (
