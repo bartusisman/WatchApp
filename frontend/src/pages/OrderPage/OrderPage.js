@@ -3,6 +3,7 @@ import Header from "../../components/common/Header/Header";
 import "./OrderPage.css";
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
 import InvoicePage from '../InvoicePage/InvoicePage';
+import OrderTimeline from './components/orderTimeLine/OrderTimeLine';
 
 const OrderPage = () => {
     const [orders, setOrders] = useState([]);
@@ -91,13 +92,21 @@ const OrderPage = () => {
                         ) : (
                             orders.map((order) => (
                                 <div key={order.order_id} className="order-card">
-                                    <div className="order-header">Order #{order.order_id}</div>
-                                    <div className="order-info">
-                                        <p className="order-total">Total Price: {order.total_price.toLocaleString()} TL</p>
-                                        <p>Ordered At: {new Date(order.created_at.split('.')[0]).toLocaleString()}</p>
-                                        <p>Status: {order.status}</p>
-                                        <p>Status Updated At: {new Date(order.updated_at.split('.')[0]).toLocaleString()}</p>
+                                    <div className="order-header">
+                                        <span>Order #{order.order_id}</span>
+                                        <span className="order-date">
+                                            {new Date(order.created_at.split('.')[0]).toLocaleString()}
+                                        </span>
                                     </div>
+                                    
+                                    <OrderTimeline status={order.status} />
+                                    
+                                    <div className="order-info">
+                                        <p className="order-total">
+                                            Total Price: <span>{order.total_price.toLocaleString()} TL</span>
+                                        </p>
+                                    </div>
+                                    
                                     <div className="order-items">
                                         {order.items.map((item) => (
                                             <div key={item.order_item_id} className="order-item">
