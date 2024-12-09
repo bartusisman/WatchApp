@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import user_router, watch_router, review_router,brand_router,basket_router,order_router
+from app.routers import user_router, watch_router, review_router,brand_router,basket_router,order_router,wishlist_router,refundrequest_router
 from app.core.database import init_db,engine
 from sqlalchemy import inspect
 from fastapi_cache import FastAPICache
@@ -38,6 +38,9 @@ app.include_router(watch_router.router)
 app.include_router(review_router.router)
 app.include_router(brand_router.router)
 app.include_router(order_router.router)
+app.include_router(order_router.router)
+app.include_router(wishlist_router.router)
+app.include_router(refundrequest_router.router)
 
 @app.get("/tables")
 def list_tables():
