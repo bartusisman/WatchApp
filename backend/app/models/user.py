@@ -17,4 +17,4 @@ class AppUser(Base):
     role = relationship("Role")
     watches = relationship('Watch', back_populates='user')
     transactions = relationship('Transaction', back_populates='buyer', foreign_keys='Transaction.buyer_id')
-
+    wishlist_items = relationship("Wishlist", back_populates="user")
