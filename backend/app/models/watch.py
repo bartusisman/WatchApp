@@ -59,6 +59,6 @@ class Watch(Base):
     user = relationship('AppUser', back_populates='watches')
     reviews = relationship('Review', back_populates='watch')
     transactions = relationship('Transaction', back_populates='watch')
-    
+    wishlisted_by = relationship("Wishlist", back_populates="watch")
     # Relationship to Category through WatchCategory
     category = relationship("Category", secondary="watch_category", back_populates="watches", uselist=False)  # uselist false implies one to one relationship?
