@@ -12,6 +12,7 @@ class Order(Base):
     updated_at = Column(TIMESTAMP, default=func.now(), onupdate=func.now())
 
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+    refund_requests = relationship("RefundRequest", back_populates="order")
 
 
 class OrderItem(Base):

@@ -18,3 +18,4 @@ class AppUser(Base):
     watches = relationship('Watch', back_populates='user')
     transactions = relationship('Transaction', back_populates='buyer', foreign_keys='Transaction.buyer_id')
     wishlist_items = relationship("Wishlist", back_populates="user")
+    refund_requests = relationship("RefundRequest", back_populates="user")
