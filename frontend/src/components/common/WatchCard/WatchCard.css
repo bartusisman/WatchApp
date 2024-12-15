@@ -59,6 +59,10 @@
     height: 20px;
 }
 
+.favorite-button.active {
+    background: #ffffff; /* Red background for active heart */
+}
+
 .watch-info {
     padding: 16px;
     height: 160px;

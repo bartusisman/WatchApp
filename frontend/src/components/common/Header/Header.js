@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
+import { useWishlist } from '../../../context/WishlistContext';
 
 function Header() {
     const [searchQuery, setSearchQuery] = useState('');
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [username, setUsername] = useState('');
     const navigate = useNavigate();
+    const { wishlist } = useWishlist(); // Import wishlist state
+    const wishlistCount = wishlist.length;
 
     useEffect(() => {
         // Check if user is logged in by looking for token and username in localStorage
@@ -102,6 +105,11 @@ function Header() {
                         <img src="/images/mainPage/cartPic.png" alt="Shopping Cart" className="cart-icon" />
                         <span className="cart-text">Cart</span>
                     </div>
+                    <div className="wishlist-container nav-button" onClick={() => navigate('/wishlist')}>
+                    <img src="/images/mainPage/heartFilledIcon.png" alt="Wishlist" className="cart-icon" />
+                    <span className="wishlist-text">Wishlist ({wishlistCount})</span>
+                </div>
+
                 </div>
             </div>
         </header>

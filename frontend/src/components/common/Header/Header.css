@@ -255,3 +255,32 @@
     transform: translateY(-1px);
     box-shadow: 0 2px 12px rgba(50, 130, 245, 0.25); /* Mavi gölge */
 }
+
+.wishlist-container {
+    background-color: rgba(255, 255, 255, 0.9); /* Red background for wishlist */
+    border: 1px solid rgba(195, 26, 26, 0.9);
+    margin-left: 12px;
+    gap: 8px;
+    padding: 80px 200px;
+    box-shadow: 0 2px 8px rgba(245, 50, 50, 0.15);
+}
+
+.wishlist-container:hover {
+    background-color: rgba(255, 255, 255, 0.9); /* Darker red on hover */
+    transform: translateY(-1px);
+    box-shadow: 0 2px 12px rgba(220, 40, 40, 0.25);
+}
+
+.wishlist-container img {
+    width: 20px;
+    height: 20px;
+    order: 2;
+}
+
+.wishlist-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgb(0, 0, 0);
+    order: 1;
+    line-height: 100;
+}
