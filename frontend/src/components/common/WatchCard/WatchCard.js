@@ -2,12 +2,9 @@ import React, { useState, useEffect } from 'react';
 import './WatchCard.css';
 import { base64ToImageUrl } from '../../../utilities/imageUtils';
 import { PLACEHOLDER_WATCH_IMAGE } from '../../../constants/images';
-import { useWishlist } from '../../../context/WishlistContext';
 
 function WatchCard({ watch, onClick }) {
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
-    const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
-    const isInWishlist = wishlist.some((item) => item.watch_id === watch.watch_id);
 
     useEffect(() => {
         const fetchBrandInfo = async () => {
@@ -33,15 +30,6 @@ function WatchCard({ watch, onClick }) {
         }
     };
 
-    const handleWishlistToggle = (e) => {
-        e.stopPropagation();
-        if (isInWishlist) {
-            removeFromWishlist(watch.watch_id);
-        } else {
-            addToWishlist(watch);
-        }
-    };
-
     return (
         <div 
             className="watch-card" 
@@ -55,17 +43,8 @@ function WatchCard({ watch, onClick }) {
                     alt={watch.model}
                     className="watch-image"
                 />
-                <button 
-                    className={`favorite-button ${isInWishlist ? "active" : ""}`} 
-                    onClick={handleWishlistToggle}
-                >
-                    <img 
-                        src={
-                            isInWishlist
-                                ? `${process.env.PUBLIC_URL}/images/mainPage/heartFilledIcon.png`
-                                : `${process.env.PUBLIC_URL}/images/mainPage/heartIcon.png`
-}                        alt="Favorite" 
-                    />
+                <button className="favorite-button" onClick={(e) => e.stopPropagation()}>
+                    <img src="/images/mainPage/heartIcon.png" alt="Favorite" />
                 </button>
             </div>
             <div className="watch-info">
