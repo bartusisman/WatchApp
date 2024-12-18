@@ -2,9 +2,17 @@ import React, { useState, useEffect } from 'react';
 import './WatchCard.css';
 import { base64ToImageUrl } from '../../../utilities/imageUtils';
 import { PLACEHOLDER_WATCH_IMAGE } from '../../../constants/images';
+import { useWishlist } from '../../../context/WishlistContext';
 
 function WatchCard({ watch, onClick }) {
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
+    const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
+    const [isFavorite, setIsFavorite] = useState(false);
+
+    // Watch'ın wishlist'te olup olmadığını kontrol et
+    useEffect(() => {
+        setIsFavorite(wishlist.some(item => item.watch_id === watch.watch_id));
+    }, [wishlist, watch.watch_id]);
 
     useEffect(() => {
         const fetchBrandInfo = async () => {
@@ -20,6 +28,16 @@ function WatchCard({ watch, onClick }) {
 
         fetchBrandInfo();
     }, [watch.watch_id]);
+
+    const handleFavoriteClick = async (e) => {
+        e.stopPropagation(); // Card click event'ini durdur
+        if (isFavorite) {
+            await removeFromWishlist(watch.watch_id);
+        } else {
+            await addToWishlist(watch.watch_id);
+        }
+        setIsFavorite(!isFavorite); // UI'ı anında güncelle
+    };
 
     const handleClick = () => {
         const watchId = watch.watch_id;
@@ -43,8 +61,15 @@ function WatchCard({ watch, onClick }) {
                     alt={watch.model}
                     className="watch-image"
                 />
-                <button className="favorite-button" onClick={(e) => e.stopPropagation()}>
-                    <img src="/images/mainPage/heartIcon.png" alt="Favorite" />
+                <button 
+                    className="favorite-button" 
+                    onClick={handleFavoriteClick} 
+                    aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"}
+                >
+                    <img 
+                        src={isFavorite ? "/images/mainPage/heartFilledIcon.png" : "/images/mainPage/heartIcon.png"} 
+                        alt="Favorite Icon" 
+                    />
                 </button>
             </div>
             <div className="watch-info">

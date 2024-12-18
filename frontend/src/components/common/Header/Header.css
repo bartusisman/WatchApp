@@ -256,3 +256,19 @@
     box-shadow: 0 2px 12px rgba(50, 130, 245, 0.25); /* Mavi gölge */
 }
 
+.nav-button.wishlist {
+    background-color: rgba(52, 152, 219, 0.9); /* Mavi arka plan */
+    border: 1px solid rgba(52, 152, 219, 0.9);
+    color: white;
+    height: 36px;
+    padding: 0 24px;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.15);
+    min-width: 120px;
+}
+
+.nav-button.wishlist:hover {
+    background-color: rgba(41, 128, 185, 0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 12px rgba(41, 128, 185, 0.25);
+}

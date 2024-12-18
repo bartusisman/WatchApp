@@ -1,0 +1,170 @@
+/* Wishlist Sayfa Temel Yapısı */
+.wishlist-page {
+    min-height: 100vh;
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.wishlist-container {
+    padding-top: 120px;
+    width: 100%;
+    margin: 0 auto;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.wishlist-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+h1.wishlist-title {
+    font-size: 32px;
+    color: #2c3e50;
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 24px;
+}
+
+/* Boş Wishlist */
+.empty-wishlist {
+    font-size: 18px;
+    color: #7f8c8d;
+    text-align: center;
+    margin: 40px auto;
+    background-color: #f8f9fa;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.loading {
+    font-size: 1.2em;
+    text-align: center;
+    margin-top: 20px;
+    color: #888;
+}
+
+/* Wishlist Ürünler Grid */
+.wishlist-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    margin: 32px 0;
+}
+
+/* Wishlist Ürün Kartları */
+.wishlist-item-card {
+    background: #fff;
+    border: 1px solid #e0e4e8;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+}
+
+.wishlist-item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.wishlist-item-image-container {
+    width: 100%;
+    height: 180px; /* Sabit yükseklik */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f7f7f7; /* Arkaplan gri */
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.wishlist-item-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* Görseli orantılı olarak küçült */
+    transition: transform 0.3s ease;
+}
+
+
+.wishlist-item-image:hover {
+    transform: scale(1.05); /* Hover durumunda hafif büyütme efekti */
+}
+
+/* Ürün Detayları */
+.wishlist-item-info {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.wishlist-item-title {
+    font-size: 20px;
+    color: #34495e;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.wishlist-item-reference {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+/* Buton */
+.wishlist-remove-button {
+    background-color: #e74c3c;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
+}
+
+.wishlist-remove-button:hover {
+    background-color: #c0392b;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(231, 76, 60, 0.3);
+}
+
+/* Responsive Tasarım */
+@media screen and (max-width: 768px) {
+    .wishlist-items-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .wishlist-container {
+        padding: 16px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    h1.wishlist-title {
+        font-size: 28px;
+    }
+
+    .wishlist-remove-button {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+}

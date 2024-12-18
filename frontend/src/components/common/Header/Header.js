@@ -89,9 +89,17 @@ function Header() {
             <div className="right-section">
                 <div className="nav-buttons">
                     {isLoggedIn ? (
+                        <>
+                        <button 
+                            onClick={() => navigate('/wishlist')} 
+                            className="nav-button wishlist"
+                        >
+                            Wishlist
+                        </button>
                         <button onClick={handleLogout} className="nav-button logout">
                             Log out ({username})
                         </button>
+                    </>
                     ) : (
                         <>
                             <button onClick={() => navigate('/login')} className="nav-button">Sign In</button>
