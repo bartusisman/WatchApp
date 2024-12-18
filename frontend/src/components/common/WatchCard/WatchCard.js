@@ -8,6 +8,7 @@ function WatchCard({ watch, onClick }) {
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
     const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
     const [isFavorite, setIsFavorite] = useState(false);
+    const user = JSON.parse(localStorage.getItem('user')); // Kullanıcı kontrolü
 
     // Watch'ın wishlist'te olup olmadığını kontrol et
     useEffect(() => {
@@ -31,12 +32,20 @@ function WatchCard({ watch, onClick }) {
 
     const handleFavoriteClick = async (e) => {
         e.stopPropagation(); // Card click event'ini durdur
-        if (isFavorite) {
-            await removeFromWishlist(watch.watch_id);
-        } else {
-            await addToWishlist(watch.watch_id);
+        if (!user) {
+            alert('Please log in to use the wishlist!');
+            return;
         }
-        setIsFavorite(!isFavorite); // UI'ı anında güncelle
+
+        try {
+            if (isFavorite) {
+                await removeFromWishlist(watch.watch_id);
+            } else {
+                await addToWishlist(watch.watch_id);
+            }
+        } catch (error) {
+            console.error('Error toggling wishlist:', error);
+        }
     };
 
     const handleClick = () => {
@@ -89,4 +98,4 @@ function WatchCard({ watch, onClick }) {
     );
 }
 
-export default WatchCard; 
+export default WatchCard;
