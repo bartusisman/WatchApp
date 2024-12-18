@@ -378,3 +378,39 @@
     border-radius: 4px;
     font-weight: 500;
 }
+
+
+/* Wishlist butonu stilini düzenle */
+.wishlist-button {
+    flex: 1;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #e74c3c;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.wishlist-button.in-wishlist {
+    background-color: #95a5a6; /* Wishlist'te varsa gri renk */
+}
+
+.wishlist-button:hover:not(:disabled) {
+    background-color: #c0392b;
+}
+
+.wishlist-button.in-wishlist:hover:not(:disabled) {
+    background-color: #7f8c8d; /* Hover durumu */
+}
+
+/* Devre dışı buton için */
+.wishlist-button:disabled {
+    background-color: #d3d3d3; /* Soluk gri arka plan */
+    color: #a0a0a0; /* Soluk yazı rengi */
+    cursor: not-allowed; /* Tıklanamaz imleç */
+    box-shadow: none; /* Gölgeyi kaldır */
+    opacity: 0.6; /* Daha soluk görünüm */
+}

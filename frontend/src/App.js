@@ -11,27 +11,31 @@ import MockPayment from './pages/MockPayment/mockPayment';
 import CategoryWatchesPage from './pages/categoryWatchesPage/CategoryWatchesPage';
 import OrderPage from './pages/OrderPage/OrderPage';
 import { ShoppingCartProvider } from './context/ShoppingCartContext';
+import { WishlistProvider } from './context/WishlistContext'; // WishlistContext eklendi
+import WishlistPage from './pages/WishlistPage/WishlistPage';
 
 function App() {
     return (
         <div className="App">
-            {/* Wrap with both WishlistProvider and ShoppingCartProvider */}
-                <ShoppingCartProvider>
-                    <Router>
-                        <Routes>
-                            <Route path="/" element={<Main />} />
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/signup" element={<Register />} />
-                            <Route path="/productpage/:watchId" element={<ProductPage />} />
-                            <Route path="/watches" element={<WatchesPage />} />
-                            <Route path="/cart" element={<ShoppingCartPage />} />
-                            <Route path="/categories/:categoryId" element={<CategoryWatchesPage />} />
-                            <Route path="/product/:id" element={<ProductPage />} />
-                            <Route path="/mockPayment" element={<MockPayment />} />
-                            <Route path="/orders" element={<OrderPage />} /> {/* Yeni rota eklendi */}
-                        </Routes>              
-                    </Router>
-                </ShoppingCartProvider>
+                <WishlistProvider>
+                    <ShoppingCartProvider>
+                            <Router>
+                                <Routes>
+                                    <Route path="/" element={<Main />} />
+                                    <Route path="/login" element={<Login />} />
+                                    <Route path="/signup" element={<Register />} />
+                                    <Route path="/productpage/:watchId" element={<ProductPage />} />
+                                    <Route path="/watches" element={<WatchesPage />} />
+                                    <Route path="/cart" element={<ShoppingCartPage />} />
+                                    <Route path="/categories/:categoryId" element={<CategoryWatchesPage />} />
+                                    <Route path="/product/:id" element={<ProductPage />} />
+                                    <Route path="/mockPayment" element={<MockPayment />} />
+                                    <Route path="/orders" element={<OrderPage />} /> {/* Yeni rota eklendi */}
+                                    <Route path="/wishlist" element={<WishlistPage />} />
+                                </Routes>              
+                            </Router>
+                        </ShoppingCartProvider>
+                    </WishlistProvider>
         </div>
     );
 }

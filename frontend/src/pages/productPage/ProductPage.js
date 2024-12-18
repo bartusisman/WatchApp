@@ -9,12 +9,20 @@ import { PLACEHOLDER_WATCH_IMAGE } from '../../constants/images';
 import StockDisplay from './components/StockDisplay/StockDisplay';
 import { useShoppingCart } from '../../context/ShoppingCartContext';
 import Reviews from './components/Reviews/Reviews';
+import { useWishlist } from '../../context/WishlistContext'; // WishlistContext import
 
 function ProductPage() {
     const { watchId } = useParams();
     const navigate = useNavigate();
     const { addToCart, cart } = useShoppingCart();
-    
+    const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
+
+    // Kullanıcı bilgisini state'e al
+    const [user, setUser] = useState(null);
+
+    // Wishlist kontrolü için state
+    const isInWishlist = wishlist.some(item => item.watch_id === parseInt(watchId));
+
     // Initialize watch state with proper types
     const [watch, setWatch] = useState({
         model: '',
@@ -33,6 +41,12 @@ function ProductPage() {
     const [error, setError] = useState(null);
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
     const [averageRating, setAverageRating] = useState(0);
+
+    // Kullanıcı bilgisi LocalStorage'dan alınıyor
+    useEffect(() => {
+        const storedUser = JSON.parse(localStorage.getItem('user'));
+        setUser(storedUser);
+    }, []);
 
     useEffect(() => {
         const fetchWatch = async () => {
@@ -187,6 +201,19 @@ function ProductPage() {
         }
     };
 
+    const handleWishlistToggle = async () => {
+        try {
+            if (isInWishlist) {
+                await removeFromWishlist(watchId);
+            } else {
+                await addToWishlist(watchId);
+            }
+        } catch (error) {
+            console.error('Wishlist toggle error:', error);
+            alert('Failed to update wishlist. Please try again.');
+        }
+    };
+    
     const isInCart = () => {
         return cart.some(item => item.watch_id.toString() === watchId.toString());
     };
@@ -268,6 +295,13 @@ function ProductPage() {
                             >
                                 <img src="/images/mainPage/cartPic.png" alt="Cart" className="button-icon" />
                                 <span>{isInCart() ? 'View in Cart' : 'Add to Cart'}</span>
+                            </button>
+                            <button
+                                onClick={handleWishlistToggle}
+                                disabled={!user} // Kullanıcı giriş yapmamışsa buton devre dışı
+                                className={`wishlist-button ${isInWishlist ? 'in-wishlist' : ''}`}
+                            >
+                                {isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
                             </button>
                         </div>
                     </div>
