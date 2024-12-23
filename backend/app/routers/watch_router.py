@@ -284,3 +284,48 @@ def get_watches_by_category(category_id: int, db: Session = Depends(get_db)):
     except Exception as e:
         logger.error("Error fetching watches for category %s: %s", category_id, str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
+@router.put("/{watch_id}/update-stock", status_code=status.HTTP_200_OK)
+def update_watch_stock(
+    watch_id: int, 
+    new_stock: int, 
+    db: Session = Depends(get_db), 
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Update the stock of a watch. Only users with role_id = 2 can perform this action.
+    """
+    try:
+        # Check if the current user has the required role
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to update the stock."
+            )
+
+        # Fetch the watch
+        watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
+        if not watch:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Watch not found."
+            )
+
+        # Update the stock
+        watch.stock = new_stock
+        db.commit()
+        db.refresh(watch)
+
+        return {
+            "message": "Stock updated successfully.",
+            "watch_id": watch.watch_id,
+            "new_stock": watch.stock
+        }
+
+    except Exception as e:
+        db.rollback()
+        logger.error("Error updating stock for watch ID %s: %s", watch_id, str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
