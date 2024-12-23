@@ -22,9 +22,21 @@ class WatchBase(BaseModel):
     distributor: str
     image_data: Optional[str]  # Binary data
 
-# Model used for creating a new Watch entry
-class WatchCreate(WatchBase):
-    pass  # Inherits all fields from WatchBase; no extra fields needed
+class WatchCreate(BaseModel):
+    model: str
+    reference_number: str
+    case_material: str
+    dial_color: str
+    year: int
+    brand_id: int
+    condition_id: int
+    status_id: int
+    description: str
+    price: Decimal
+    stock: int
+    warranty_status: str
+    distributor: str
+    image_data: Optional[str]  # Binary data, optional
 
 # Model used for updating an existing Watch entry; all fields are optional
 class WatchUpdate(BaseModel):
