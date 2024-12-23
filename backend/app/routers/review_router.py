@@ -19,7 +19,7 @@ def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
             .join(AppUser, Review.reviewer_id == AppUser.user_id)
             .filter(
                 Review.watch_id == watch_id,
-                Review.status.in_(["confirmed", "pending"])
+                Review.status.in_(["confirmed", "pending", "rejected"])
             )
             .all()
         )
@@ -29,7 +29,7 @@ def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
         processed_reviews = [
             {
                 **review.__dict__,
-                "comment": "" if review.status == "pending" else review.comment,
+                "comment": "" if review.status in ["pending", "rejected"] else review.comment,
                 "reviewer_username": username
             }
             for review, username in reviews
@@ -38,6 +38,50 @@ def get_all_reviews_by_id(watch_id: int, db: Session = Depends(get_db)):
         return processed_reviews
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+@router.put("/{review_id}/status", status_code=status.HTTP_200_OK)
+def update_review_status(
+    review_id: int, 
+    status_update: str, 
+    db: Session = Depends(get_db), 
+    current_user: AppUser = Depends(get_current_user)
+):
+    try:
+        # Check if the user has the correct role
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to update the review status."
+            )
+
+        # Validate the new status
+        if status_update not in ["confirmed", "rejected"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid status update. Status must be 'confirmed' or 'rejected'."
+            )
+
+        # Fetch the review
+        review = db.query(Review).filter(Review.review_id == review_id).first()
+        if not review:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Review not found."
+            )
+
+        # Update the review's status
+        review.status = status_update
+        db.commit()
+        db.refresh(review)
+
+        return {"message": f"Review status successfully updated to '{status_update}'."}
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
 
 @router.get("/watch/{watch_id}/check-purchase", status_code=status.HTTP_200_OK)
 def check_user_purchase(watch_id: int, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)) -> bool:
