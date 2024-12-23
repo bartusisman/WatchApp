@@ -2,6 +2,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.watch import Watch, WatchCategory, Category
+from app.models.brand import Brand
 from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse, WatchBrandResponse
 from app.models.review import Review
 from app.schemas.category import CategoryResponse
@@ -13,6 +14,7 @@ from typing import Optional,List
 from decimal import Decimal
 from sqlalchemy import or_, func
 from fastapi_cache.decorator import cache
+import base64
 
 router = APIRouter(prefix="/watches", tags=["watches"])
 logger = logging.getLogger("watch_router")
@@ -195,18 +197,81 @@ def get_watch(watch_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
 
 
-@router.post("/", response_model=WatchResponse, status_code=status.HTTP_201_CREATED)  # Create a watch
-def create_watch(watch: WatchCreate, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
+@router.post("/", response_model=WatchResponse, status_code=status.HTTP_201_CREATED)
+def create_watch(
+    watch: WatchCreate, 
+    db: Session = Depends(get_db), 
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Create a new watch and associate it with the specified categories.
+    Only users with role_id = 2 are allowed to perform this action.
+    """
     try:
-        db_watch = Watch(user_id=current_user.user_id, **watch.dict())
+        # Check if the user has the required role
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to create a watch."
+            )
+
+        # Ensure the brand exists
+        brand = db.query(Brand).filter(Brand.brand_id == watch.brand_id).first()
+        if not brand:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail=f"Brand with ID {watch.brand_id} not found."
+            )
+        
+        # Ensure categories exist (optional)
+        if watch.category_ids:
+            categories = db.query(Category).filter(Category.category_id.in_(watch.category_ids)).all()
+            if len(categories) != len(watch.category_ids):
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, 
+                    detail="One or more categories not found."
+                )
+
+        # Decode image data from base64 if provided
+        image_data = None
+        if watch.image_data:
+            image_data = base64.b64decode(watch.image_data)
+
+        # Create the watch
+        db_watch = Watch(
+            user_id=current_user.user_id,  # Set the user_id from current_user
+            model=watch.model,
+            reference_number=watch.reference_number,
+            case_material=watch.case_material,
+            dial_color=watch.dial_color,
+            year=watch.year,
+            brand_id=watch.brand_id,
+            condition_id=watch.condition_id,
+            status_id=watch.status_id,
+            description=watch.description,
+            price=watch.price,
+            stock=watch.stock,
+            warranty_status=watch.warranty_status,
+            distributor=watch.distributor,
+            image_data=image_data,
+        )
         db.add(db_watch)
         db.commit()
         db.refresh(db_watch)
+
         logger.info("Created new watch with ID %s by user %s", db_watch.watch_id, current_user.username)
+
+        # Return the created watch as a response model
         return WatchResponse.from_orm(db_watch)
+
     except Exception as e:
         logger.error("Error creating watch: %s", str(e))
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail="Internal server error"
+        )
+
 
 
 @router.put("/{watch_id}", response_model=WatchResponse)  # Change a watch
