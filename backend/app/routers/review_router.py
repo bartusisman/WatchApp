@@ -141,3 +141,47 @@ def post_review_by_id(review: ReviewCreate, db: Session = Depends(get_db), curre
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+@router.get("/pending", response_model=List[ReviewResponse], status_code=status.HTTP_200_OK)
+def get_pending_reviews(
+    db: Session = Depends(get_db), 
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Retrieve all pending reviews. Only accessible by users with role_id = 2.
+    """
+    try:
+        # Check if the user has the correct role
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to view pending reviews."
+            )
+
+        # Query to get all pending reviews
+        pending_reviews = (
+            db.query(Review, AppUser.username)
+            .join(AppUser, Review.reviewer_id == AppUser.user_id)
+            .filter(Review.status == "pending")
+            .all()
+        )
+
+        if not pending_reviews:
+            return []
+
+        # Process the reviews for response
+        processed_reviews = [
+            {
+                **review.__dict__,
+                "reviewer_username": username
+            }
+            for review, username in pending_reviews
+        ]
+
+        return processed_reviews
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
