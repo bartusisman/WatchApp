@@ -28,10 +28,7 @@ function Header() {
 
     const handleLogout = () => {
         // Clear all user-related data from localStorage
-        localStorage.removeItem('token');
-        localStorage.removeItem('username');
-        localStorage.removeItem('user');
-        localStorage.removeItem('user_id');
+        localStorage.clear();
         
         // Update state
         setIsLoggedIn(false);
@@ -90,16 +87,27 @@ function Header() {
                 <div className="nav-buttons">
                     {isLoggedIn ? (
                         <>
-                        <button 
-                            onClick={() => navigate('/wishlist')} 
-                            className="nav-button wishlist"
-                        >
-                            Wishlist
-                        </button>
-                        <button onClick={handleLogout} className="nav-button logout">
-                            Log out ({username})
-                        </button>
-                    </>
+                            <button 
+                                onClick={() => navigate('/wishlist')} 
+                                className="nav-button wishlist"
+                            >
+                                Wishlist
+                            </button>
+
+                            {/* Admin Panel Button */}
+                            {username === 'product_manager' && (
+                                <button 
+                                    onClick={() => navigate('/admin')} 
+                                    className="nav-button admin-panel"
+                                >
+                                    Admin Panel
+                                </button>
+                            )}
+
+                            <button onClick={handleLogout} className="nav-button logout">
+                                Log out ({username})
+                            </button>
+                        </>
                     ) : (
                         <>
                             <button onClick={() => navigate('/login')} className="nav-button">Sign In</button>

@@ -14,13 +14,13 @@ function Login() {
         e.preventDefault();
         setError('');
         setSuccess('');
-
+    
         // Basic validation
         if (!username || !password) {
             setError('Please fill in all fields');
             return;
         }
-
+    
         try {
             const response = await fetch('http://localhost:8000/users/login', {
                 method: 'POST',
@@ -32,9 +32,9 @@ function Login() {
                     password
                 })
             });
-
+    
             const data = await response.json();
-
+    
             if (!response.ok) {
                 if (response.status === 401) {
                     setError(data.detail);
@@ -45,25 +45,25 @@ function Login() {
                 }
                 return;
             }
-
+    
             // Store the token and user info
             localStorage.setItem('token', data.access_token);
             localStorage.setItem('user_id', data.user.user_id);
-            localStorage.setItem('user', JSON.stringify(data.user)); 
+            localStorage.setItem('user', JSON.stringify(data.user));
             localStorage.setItem('username', username);
-
+    
             setSuccess('Login successful! Redirecting...');
-
-            // Redirect to the saved page or home
-            const redirectAfterLogin = localStorage.getItem("redirectAfterLogin") || "/";
-            navigate(redirectAfterLogin);
-            localStorage.removeItem("redirectAfterLogin");
-
+    
+     
+            navigate('/');
+    
         } catch (err) {
             console.error('Login error:', err);
             setError('Failed to connect to the server. Please try again.');
         }
     };
+    
+    
 
     return (
         <div className="login-container">
