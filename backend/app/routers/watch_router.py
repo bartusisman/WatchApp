@@ -205,11 +205,11 @@ def create_watch(
 ):
     """
     Create a new watch and associate it with the specified categories.
-    Only users with role_id = 3 are allowed to perform this action.
+    Only users with role_id = 2 are allowed to perform this action.
     """
     try:
         # Check if the user has the required role
-        if current_user.role_id != 3:
+        if current_user.role_id != 2:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to create a watch."
@@ -296,7 +296,7 @@ def update_watch(watch_id: int, watch: WatchUpdate, db: Session = Depends(get_db
 @router.delete("/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)  # Delete a watch
 def delete_watch(watch_id: int, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
     try:
-        if current_user.role_id != 3:
+        if current_user.role_id != 2:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to create a watch."
