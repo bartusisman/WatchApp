@@ -59,3 +59,11 @@
         width: 100%;
     }
 }
+
+.admin-image {
+    width: 60px; /* Görsel boyutu */
+    height: 50px;
+    margin: 10px auto; /* Üst ve alt boşluklar */
+    display: block;
+    object-fit: contain;
+}
