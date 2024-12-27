@@ -17,10 +17,8 @@ function ProductPage() {
     const { addToCart, cart } = useShoppingCart();
     const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
 
-    // Kullanıcı bilgisini state'e al
     const [user, setUser] = useState(null);
 
-    // Wishlist kontrolü için state
     const isInWishlist = wishlist.some(item => item.watch_id === parseInt(watchId));
 
     // Initialize watch state with proper types
@@ -42,7 +40,6 @@ function ProductPage() {
     const [brandInfo, setBrandInfo] = useState({ brand: '', model: '' });
     const [averageRating, setAverageRating] = useState(0);
 
-    // Kullanıcı bilgisi LocalStorage'dan alınıyor
     useEffect(() => {
         const storedUser = JSON.parse(localStorage.getItem('user'));
         setUser(storedUser);
