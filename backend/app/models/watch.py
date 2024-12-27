@@ -49,6 +49,8 @@ class Watch(Base):
     warranty_status = Column(String)
     distributor = Column(String)
     image_data = Column(Text)
+    discount_rate = Column(DECIMAL(10, 2))
+    watch_cost = Column(DECIMAL(10, 2))
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     updated_at = Column(TIMESTAMP, default=datetime.utcnow)
 
