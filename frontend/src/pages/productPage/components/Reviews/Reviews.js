@@ -225,10 +225,10 @@ const Reviews = ({ watchId }) => {
               </div>
               <div className="star-rating-container">
                 {renderStars(review.rating)}
-              </div>
-              {review.status !== "pending" && (
-                <p className="review-comment">{review.comment}</p>
-              )}
+                </div>
+                  {review.status === "confirmed" && (
+                    <p className="review-comment">{review.comment}</p>
+                  )}
               {isLoggedIn && review.reviewer_id === parseInt(loggedInUserId) && (
                 <div className="review-actions">
                   <button

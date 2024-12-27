@@ -1,11 +1,14 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import "./AdminPage.css";
-import Header from "../../components/common/Header/Header"; 
+import Header from "../../components/common/Header/Header";
 
 const AdminPage = () => {
+    const navigate = useNavigate();
+
     return (
         <>
-            <Header /> 
+            <Header />
             <div className="admin-page-container">
                 <div className="admin-content">
                     <h1 className="admin-title">Product Manager Admin Panel</h1>
@@ -14,7 +17,11 @@ const AdminPage = () => {
                         {/* Product Management */}
                         <div className="admin-card">
                             <h2>Product & Category Management</h2>
-                            <img src="/images/adminPage/watch.jpg" alt="Product Management" className="admin-image" />
+                            <img
+                                src="/images/adminPage/watch.jpg"
+                                alt="Product Management"
+                                className="admin-image"
+                            />
                             <button className="admin-button">Manage Products</button>
                             <button className="admin-button">Manage Categories</button>
                         </div>
@@ -22,14 +29,22 @@ const AdminPage = () => {
                         {/* Stock Management */}
                         <div className="admin-card">
                             <h2>Stock Management</h2>
-                            <img src="/images/adminPage/stock.jpg" alt="Stock Management" className="admin-image" />
+                            <img
+                                src="/images/adminPage/stock.jpg"
+                                alt="Stock Management"
+                                className="admin-image"
+                            />
                             <button className="admin-button">Manage Stock</button>
                         </div>
 
                         {/* Delivery Management */}
                         <div className="admin-card">
                             <h2>Delivery Management</h2>
-                            <img src="/images/adminPage/delivery.jpg" alt="Delivery Management" className="admin-image" />
+                            <img
+                                src="/images/adminPage/delivery.jpg"
+                                alt="Delivery Management"
+                                className="admin-image"
+                            />
                             <button className="admin-button">View Delivery List</button>
                             <button className="admin-button">View Invoices</button>
                             <button className="admin-button">Delivered Products</button>
@@ -39,8 +54,17 @@ const AdminPage = () => {
                         {/* Comments Approval */}
                         <div className="admin-card">
                             <h2>Comments Approval</h2>
-                            <img src="/images/adminPage/approve.jpg" alt="Comments Approval" className="admin-image" />
-                            <button className="admin-button">Manage Reviews</button>
+                            <img
+                                src="/images/adminPage/approve.jpg"
+                                alt="Comments Approval"
+                                className="admin-image"
+                            />
+                            <button
+                                className="admin-button"
+                                onClick={() => navigate("/admin/reviews")}
+                            >
+                                Manage Reviews
+                            </button>
                         </div>
                     </div>
                 </div>
