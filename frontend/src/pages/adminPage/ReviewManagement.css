@@ -1,29 +1,32 @@
 .review-management-container {
-    padding: 200px;
+    margin-top: 300px; 
+    padding: 100px;
     max-width: 900px;
-    margin: 0 auto;
+    margin: 50px auto; 
     background-color: #f9f9f9;
     border-radius: 8px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+
 h1 {
     text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.8rem;
+    margin-bottom: 30px;
+    font-size: 2rem; 
 }
 
 .reviews-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 20px;
+    margin-top: 30px;
+    font-size: 1.2rem; 
 }
 
 .reviews-table th,
 .reviews-table td {
     border: 1px solid #ddd;
-    padding: 10px;
-    text-align: left;
+    padding: 15px; 
+    text-align: center; 
 }
 
 .reviews-table th {
@@ -39,13 +42,18 @@ h1 {
     background-color: #f1f1f1;
 }
 
+.approve-button,
+.disapprove-button {
+    font-size: 1rem; 
+    padding: 10px 15px; 
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+}
+
 .approve-button {
     background-color: #28a745;
     color: white;
-    border: none;
-    padding: 8px 12px;
-    cursor: pointer;
-    border-radius: 4px;
     margin-right: 5px;
 }
 
@@ -56,10 +64,6 @@ h1 {
 .disapprove-button {
     background-color: #dc3545;
     color: white;
-    border: none;
-    padding: 8px 12px;
-    cursor: pointer;
-    border-radius: 4px;
 }
 
 .disapprove-button:hover {
@@ -70,4 +74,5 @@ h1 {
     color: red;
     text-align: center;
     margin-top: 20px;
+    font-size: 1.2rem; 
 }
