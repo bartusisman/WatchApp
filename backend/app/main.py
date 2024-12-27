@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import user_router, watch_router, review_router,brand_router,basket_router,order_router,wishlist_router,refundrequest_router
+from app.routers import user_router, watch_router, review_router,brand_router,basket_router,order_router,wishlist_router,refundrequest_router,sales_manager_router
 from app.core.database import init_db,engine
 from sqlalchemy import inspect
 from fastapi_cache import FastAPICache
@@ -32,6 +32,7 @@ app.add_middleware(
 )
 
 # Include all routers
+app.include_router(sales_manager_router.router)
 app.include_router(basket_router.router)
 app.include_router(user_router.router)
 app.include_router(watch_router.router)
