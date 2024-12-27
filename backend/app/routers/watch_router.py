@@ -355,6 +355,58 @@ def get_watches_by_category(category_id: int, db: Session = Depends(get_db)):
     except Exception as e:
         logger.error("Error fetching watches for category %s: %s", category_id, str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    
+@router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_category(
+    category_id: int,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Delete a watch category by ID.
+    Only Product Managers (role_id = 2) can perform this action.
+    """
+    try:
+        # Check if the current user has the required role
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only Product Managers can delete a category."
+            )
+
+        # Fetch the category by ID
+        category = db.query(Category).filter(Category.category_id == category_id).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found."
+            )
+
+        # Check if the category is associated with any watches
+        associated_watches = db.query(WatchCategory).filter(WatchCategory.category_id == category_id).first()
+        if associated_watches:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot delete category because it is associated with watches."
+            )
+
+        # Delete the category
+        db.delete(category)
+        db.commit()
+        
+        logger.info(f"Category ID {category_id} deleted successfully by User ID {current_user.user_id}")
+        return {"message": f"Category with ID {category_id} has been successfully deleted."}
+
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        db.rollback()
+        logger.error("Error deleting category with ID %s: %s", category_id, str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to delete category due to an internal error."
+        )
+
 
 @router.put("/{watch_id}/update-stock", status_code=status.HTTP_200_OK)
 def update_watch_stock(
@@ -400,3 +452,55 @@ def update_watch_stock(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal server error"
         )
+
+@router.post("/categories", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
+def create_category(
+    category: CategoryResponse,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Create a new category for watches.
+    Only Product Managers (role_id = 2) can create a category.
+    """
+    try:
+        # Role-based access control
+        if current_user.role_id != 2:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only Product Managers can create a category."
+            )
+
+        # Check if the category already exists
+        existing_category = db.query(Category).filter(Category.name == category.name).first()
+        if existing_category:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A category with this name already exists."
+            )
+
+        # Create new category
+        new_category = Category(
+            name=category.name,
+            description=category.description
+        )
+        db.add(new_category)
+        db.commit()
+        db.refresh(new_category)
+
+        logger.info(f"Category '{category.name}' created successfully by User ID {current_user.user_id}")
+
+        return {
+            "category_id": new_category.category_id,
+            "name": new_category.name,
+            "description": new_category.description
+        }
+
+    except Exception as e:
+        logger.error("Error creating category: %s", str(e))
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to create category."
+        )
+

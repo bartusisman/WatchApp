@@ -9,14 +9,18 @@ from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
 from typing import List
 import smtplib
+import logging
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
 from reportlab.pdfgen import canvas
 import io
 import base64
+from fastapi import Query
+
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+logger = logging.getLogger("order_router")
 
 def generate_invoice_pdf(order: Order, db: Session):
     """
@@ -209,6 +213,59 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     return order
 
+@router.post("/cancel/{order_id}")
+def cancel_order(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Cancel an order if it's still processing.
+    Only the order owner or an Admin (role_id = 1) can cancel the order.
+    """
+    # 1. Fetch the Order
+    order = db.query(Order).filter(Order.order_id == order_id).first()
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found."
+        )
+
+    # 2. Authorization Check
+    if order.user_id != current_user.user_id and current_user.role_id != 1:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to cancel this order."
+        )
+
+    # 3. Check Order Status
+    if order.status != "processing":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only orders with status 'processing' can be canceled."
+        )
+
+    # 4. Restore Stock for Each Item
+    for item in order.items:
+        watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
+        if watch:
+            watch.stock += item.quantity
+            logger.info(f"Restored {item.quantity} units of Watch ID {item.watch_id} to stock.")
+
+    # 5. Update Order Status
+    order.status = "canceled"
+    db.commit()
+    db.refresh(order)
+
+    logger.info(f"Order ID {order.order_id} has been canceled by User ID {current_user.user_id}.")
+
+    return {
+        "message": f"Order ID {order.order_id} has been successfully canceled.",
+        "order_id": order.order_id,
+        "status": order.status
+    }
+
+
 '''
 @router.post("/", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED)
 def create_transaction(transaction: TransactionCreate, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
@@ -244,3 +301,141 @@ def create_transaction(transaction: TransactionCreate, db: Session = Depends(get
             payment_status=db_transaction.payment_status
         )
 '''
+
+
+@router.get("/deliveries", response_model=List[dict])
+def get_delivery_list(
+    status: str = Query(None, description="Filter deliveries by status (e.g., pending, in_progress, completed, failed)"),
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Retrieve a list of deliveries, filtered by status.
+    Only Product Managers (role_id = 2) can view this.
+    """
+    if current_user.role_id != 2:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Product Managers can view the delivery list."
+        )
+
+    query = db.query(Order).join(AppUser)
+
+    if status:
+        query = query.filter(Order.status == status)
+
+    deliveries = query.all()
+    if not deliveries:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No deliveries found with the given status."
+        )
+
+    return [
+        {
+            "delivery_id": order.order_id,
+            "customer_id": order.user_id,
+            "customer_name": order.user.username,
+            "customer_email": order.user.email,
+            "delivery_address": order.user.home_address,
+            "products": [
+                {
+                    "product_id": item.watch_id,
+                    "product_model": item.watch.model,
+                    "quantity": item.quantity,
+                    "price": float(item.price)
+                } for item in order.items
+            ],
+            "total_price": float(order.total_price),
+            "status": order.status,
+            "created_at": order.created_at,
+            "updated_at": order.updated_at
+        }
+        for order in deliveries
+    ]
+
+@router.get("/deliveries/{order_id}", response_model=dict)
+def get_delivery_details(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    View detailed delivery information for a specific order.
+    Only Product Managers (role_id = 2) can access this.
+    """
+    if current_user.role_id != 2:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Product Managers can view delivery details."
+        )
+
+    order = db.query(Order).join(AppUser).filter(Order.order_id == order_id).first()
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Delivery not found for this order."
+        )
+
+    return {
+        "delivery_id": order.order_id,
+        "customer_id": order.user_id,
+        "customer_name": order.user.username,
+        "customer_email": order.user.email,
+        "delivery_address": order.user.home_address,
+        "products": [
+            {
+                "product_id": item.watch_id,
+                "product_model": item.watch.model,
+                "quantity": item.quantity,
+                "price": float(item.price)
+            } for item in order.items
+        ],
+        "total_price": float(order.total_price),
+        "status": order.status,
+        "created_at": order.created_at,
+        "updated_at": order.updated_at
+    }
+
+@router.put("/deliveries/{order_id}/status")
+def update_delivery_status(
+    order_id: int,
+    status: str,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Update the delivery status of an order.
+    Valid statuses: pending, in_progress, completed, failed.
+    Only Product Managers (role_id = 2) can perform this.
+    """
+    valid_statuses = ["pending", "in_progress", "completed", "failed"]
+
+    if current_user.role_id != 2:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Product Managers can update delivery status."
+        )
+
+    if status not in valid_statuses:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid status. Valid statuses are: {', '.join(valid_statuses)}"
+        )
+
+    order = db.query(Order).filter(Order.order_id == order_id).first()
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found."
+        )
+
+    order.status = status
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "message": f"Order delivery status updated to '{status}'.",
+        "order_id": order.order_id,
+        "status": order.status
+    }
