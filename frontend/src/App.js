@@ -11,9 +11,10 @@ import MockPayment from './pages/MockPayment/mockPayment';
 import CategoryWatchesPage from './pages/categoryWatchesPage/CategoryWatchesPage';
 import OrderPage from './pages/OrderPage/OrderPage';
 import { ShoppingCartProvider } from './context/ShoppingCartContext';
-import { WishlistProvider } from './context/WishlistContext'; // WishlistContext eklendi
+import { WishlistProvider } from './context/WishlistContext'; 
 import WishlistPage from './pages/WishlistPage/WishlistPage';
 import AdminPage from "./pages/adminPage/AdminPage";
+import ProductManagementPage from "./pages/productManagement/ProductManagementPage"; 
 
 function App() {
     return (
@@ -34,6 +35,7 @@ function App() {
                                     <Route path="/orders" element={<OrderPage />} /> {/* Yeni rota eklendi */}
                                     <Route path="/wishlist" element={<WishlistPage />} />
                                     <Route path="/admin" element={<AdminPage />} />
+                                    <Route path="/admin/products" element={<ProductManagementPage />} /> 
                                 </Routes>              
                             </Router>
                         </ShoppingCartProvider>
