@@ -1,0 +1,82 @@
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    min-height: 100vh; /* Ensure full viewport height */
+    display: flex;
+    flex-direction: column;
+}
+
+.product-management-container {
+    padding: 200px 20px; /* Further increased padding for better spacing */
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    flex-grow: 1; /* Ensure it expands to fill available space */
+}
+
+.product-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px; /* Increase gap for better spacing */
+    margin-bottom: 30px; /* Add more space below the form */
+}
+
+.product-form input,
+.product-form textarea {
+    padding: 10px; /* Increase padding for better usability */
+    font-size: 16px; /* Slightly larger font size for readability */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 220px; /* Increase input width for better layout */
+}
+
+.product-form button {
+    padding: 10px 15px; /* Increase padding for better button size */
+    font-size: 16px; /* Larger font size for readability */
+    color: white;
+    background-color: #50d38a;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.product-form button:hover {
+    background-color: #4ac580;
+}
+
+.product-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 30px; /* Add more margin for better spacing */
+}
+
+.product-table th,
+.product-table td {
+    border: 1px solid #ddd;
+    padding: 10px; /* Increase padding for better readability */
+    text-align: center;
+}
+
+.product-table th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+}
+
+.product-table td button {
+    padding: 8px 12px; /* Adjust padding for better button size */
+    font-size: 14px; /* Slightly larger font size */
+    color: white;
+    background-color: #e74c3c;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.product-table td button:hover {
+    background-color: #c0392b;
+}

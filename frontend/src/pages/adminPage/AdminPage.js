@@ -1,8 +1,11 @@
 import React from "react";
 import "./AdminPage.css";
 import Header from "../../components/common/Header/Header"; 
+import { useNavigate } from "react-router-dom";
 
 const AdminPage = () => {
+    const navigate = useNavigate(); 
+
     return (
         <>
             <Header /> 
@@ -15,7 +18,12 @@ const AdminPage = () => {
                         <div className="admin-card">
                             <h2>Product & Category Management</h2>
                             <img src="/images/adminPage/watch.jpg" alt="Product Management" className="admin-image" />
-                            <button className="admin-button">Manage Products</button>
+                            <button 
+                                className="admin-button" 
+                                onClick={() => navigate("/admin/products")} 
+                            >
+                                Manage Products
+                            </button>
                             <button className="admin-button">Manage Categories</button>
                         </div>
 
