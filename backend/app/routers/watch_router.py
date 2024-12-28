@@ -30,6 +30,7 @@ def search_watches(
     try:
         logger.info(f"Search query received: {query}")
         watches = db.query(Watch).filter(
+            Watch.is_deleted == False,
             or_(
                 Watch.model.ilike(f"%{query}%"),
                 Watch.description.ilike(f"%{query}%")
@@ -60,7 +61,7 @@ def filter_watches(
 ):
     try:
         # Start building the query
-        query = db.query(Watch)
+        query = db.query(Watch).filter(Watch.is_deleted == False)
         
         # Apply filters conditionally
         if brand_id is not None:
@@ -117,7 +118,7 @@ def get_popular_watches(
         # Join Watch with the subquery and sort by review_count
         query = db.query(Watch, subquery.c.review_count).outerjoin(
             subquery, Watch.watch_id == subquery.c.watch_id
-        )
+        ).filter(Watch.is_deleted == False)
         
         # Apply sorting based on review count
         if sort_by == "asc":
@@ -166,7 +167,7 @@ def get_all_case_materials(db: Session = Depends(get_db)):
 @cache(expire=3600) 
 def get_all_watches(db: Session = Depends(get_db)):
     try:
-        watches = db.query(Watch).all()
+        watches = db.query(Watch).filter(Watch.is_deleted == False).all()
         logger.info("Fetched all watches")
         return [WatchResponse.from_orm(watch) for watch in watches]
     except Exception as e:
@@ -187,7 +188,10 @@ def get_all_categories(db: Session = Depends(get_db)):
 @router.get("/{watch_id}", response_model=WatchResponse)  # Get a specific watch
 def get_watch(watch_id: int, db: Session = Depends(get_db)):
     try:
-        watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
+        watch = db.query(Watch).filter(
+            Watch.watch_id == watch_id,
+            Watch.is_deleted == False  
+        ).first()
         if not watch:
             logger.warning("Watch with ID %s not found", watch_id)
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Watch not found")
@@ -259,20 +263,25 @@ def update_watch(watch_id: int, watch: WatchUpdate, db: Session = Depends(get_db
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
 
 
-@router.delete("/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)  # Delete a watch
-def delete_watch(watch_id: int, db: Session = Depends(get_db), current_user: AppUser = Depends(get_current_user)):
-    try:            
-        db_watch = db.query(Watch).filter(Watch.watch_id == watch_id, Watch.user_id == current_user.user_id).first()
+@router.delete("/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_watch(watch_id: int, db: Session = Depends(get_db)):
+    try:
+        logger.info("Attempting to soft delete watch with ID %s", watch_id)
+
+        db_watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
         if not db_watch:
             logger.warning("Watch with ID %s not found for deletion", watch_id)
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Watch not found")
-        
-        db.delete(db_watch)
+
+        # Mark the watch as deleted
+        db_watch.is_deleted = True
         db.commit()
-        logger.info("Deleted watch with ID %s", watch_id)
+        logger.info("Soft deleted watch with ID %s", watch_id)
+
     except Exception as e:
-        logger.error("Error deleting watch with ID %s: %s", watch_id, str(e))
+        logger.error("Error soft deleting watch with ID %s: %s", watch_id, str(e))
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
     
 @router.get("/test")
 def test_watch_table(db: Session = Depends(get_db)):
@@ -287,7 +296,10 @@ def test_watch_table(db: Session = Depends(get_db)):
 @router.get("/getBrandAndModel/{watch_id}", response_model=WatchBrandResponse)
 @cache(expire=3600) 
 def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
-    watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
+    watch = db.query(Watch).filter(
+            Watch.watch_id == watch_id,
+            Watch.is_deleted == False 
+        ).first()
     
     if not watch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Watch not found")
@@ -303,19 +315,40 @@ def getBrandAndModel(watch_id: int, db: Session = Depends(get_db)):
 @cache(expire=3600)
 def get_watches_by_category(category_id: int, db: Session = Depends(get_db)):
     try:
+        # Check if the category exists and is not soft-deleted
+        category = db.query(Category).filter(
+            Category.category_id == category_id,
+            Category.is_deleted == False  # Exclude soft-deleted categories
+        ).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found or has been deleted."
+            )
+
+        # Fetch watches associated with the category, excluding soft-deleted watches
         watches = db.query(Watch)\
             .join(WatchCategory, Watch.watch_id == WatchCategory.watch_id)\
-            .filter(WatchCategory.category_id == category_id)\
+            .filter(
+                WatchCategory.category_id == category_id,
+                Watch.is_deleted == False  # Exclude soft-deleted watches
+            )\
             .all()
-        
+
         if not watches:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No watches found for this category")
-        
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No watches found for this category."
+            )
+
         return [WatchResponse.from_orm(watch) for watch in watches]
     except Exception as e:
         logger.error("Error fetching watches for category %s: %s", category_id, str(e))
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
-    
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
+
 @router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(
     category_id: int,
@@ -323,7 +356,7 @@ def delete_category(
     current_user: AppUser = Depends(get_current_user)
 ):
     """
-    Delete a watch category by ID.
+    Soft delete a watch category by ID.
     Only Product Managers (role_id = 2) can perform this action.
     """
     try:
@@ -342,6 +375,13 @@ def delete_category(
                 detail="Category not found."
             )
 
+        # Check if the category is already soft-deleted
+        if category.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Category is already soft-deleted."
+            )
+
         # Check if the category is associated with any watches
         associated_watches = db.query(WatchCategory).filter(WatchCategory.category_id == category_id).first()
         if associated_watches:
@@ -350,22 +390,23 @@ def delete_category(
                 detail="Cannot delete category because it is associated with watches."
             )
 
-        # Delete the category
-        db.delete(category)
+        # Soft delete the category
+        category.is_deleted = True
         db.commit()
         
-        logger.info(f"Category ID {category_id} deleted successfully by User ID {current_user.user_id}")
-        return {"message": f"Category with ID {category_id} has been successfully deleted."}
+        logger.info(f"Category ID {category_id} soft-deleted successfully by User ID {current_user.user_id}")
+        return {"message": f"Category with ID {category_id} has been successfully soft-deleted."}
 
     except HTTPException as e:
         raise e
     except Exception as e:
         db.rollback()
-        logger.error("Error deleting category with ID %s: %s", category_id, str(e))
+        logger.error("Error soft-deleting category with ID %s: %s", category_id, str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to delete category due to an internal error."
+            detail="Failed to soft-delete category due to an internal error."
         )
+
 
 
 @router.put("/{watch_id}/update-stock", status_code=status.HTTP_200_OK)
@@ -431,18 +472,34 @@ def create_category(
                 detail="Only Product Managers can create a category."
             )
 
-        # Check if the category already exists
+        # Check if the category already exists and is active
         existing_category = db.query(Category).filter(Category.name == category.name).first()
         if existing_category:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="A category with this name already exists."
-            )
+            if existing_category.is_deleted:
+                # If the category is soft-deleted, "restore" it
+                existing_category.is_deleted = False
+                existing_category.description = category.description  # Update description if needed
+                db.commit()
+                db.refresh(existing_category)
+                logger.info(f"Soft-deleted category '{category.name}' restored by User ID {current_user.user_id}")
+                return {
+                    "category_id": existing_category.category_id,
+                    "name": existing_category.name,
+                    "description": existing_category.description,
+                    "is_deleted": existing_category.is_deleted
+                }
+            else:
+                # If the category is active, raise an error
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="A category with this name already exists."
+                )
 
-        # Create new category
+        # Create a new category
         new_category = Category(
             name=category.name,
-            description=category.description
+            description=category.description,
+            is_deleted=False  # Ensure it's marked as active
         )
         db.add(new_category)
         db.commit()
@@ -453,7 +510,8 @@ def create_category(
         return {
             "category_id": new_category.category_id,
             "name": new_category.name,
-            "description": new_category.description
+            "description": new_category.description,
+            "is_deleted": new_category.is_deleted
         }
 
     except Exception as e:
@@ -463,4 +521,3 @@ def create_category(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create category."
         )
-

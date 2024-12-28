@@ -10,6 +10,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.core.database import Base
+from sqlalchemy.sql import expression
+from sqlalchemy import Boolean
 
 # WatchCategory join table model
 class WatchCategory(Base):
@@ -53,6 +55,7 @@ class Watch(Base):
     watch_cost = Column(DECIMAL(10, 2))
     created_at = Column(TIMESTAMP, default=datetime.utcnow)
     updated_at = Column(TIMESTAMP, default=datetime.utcnow)
+    is_deleted = Column(Boolean, default=False, server_default=expression.false())  # New column
 
     # Relationships
     brand = relationship('Brand', back_populates='watches')
