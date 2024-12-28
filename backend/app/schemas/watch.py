@@ -60,7 +60,8 @@ class WatchResponse(WatchBase):
     watch_id: int
     created_at: datetime
     updated_at: datetime
-
+    is_deleted: bool
+    
     # Configurations for ORM compatibility
     class Config:
         from_attributes = True
