@@ -4,6 +4,8 @@ import Header from '../../components/common/Header/Header';
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage/ErrorMessage';
 
+const API_BASE_URL = 'http://localhost:8000'; 
+
 function ProductManagementPage() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ function ProductManagementPage() {
     const fetchProducts = useCallback(async () => {
         try {
             setLoading(true);
-            const response = await fetch('/watches/');
+            const response = await fetch(`${API_BASE_URL}/watches/`);
             if (!response.ok) throw new Error('Failed to fetch products');
             const data = await response.json();
             setProducts(data);
@@ -49,7 +51,6 @@ function ProductManagementPage() {
 
     // Add a new product
     const handleAddProduct = async () => {
-        // Validate form inputs
         const requiredFields = [
             'model', 'reference_number', 'case_material', 'dial_color', 'year',
             'brand_id', 'condition_id', 'status_id', 'description',
@@ -64,7 +65,7 @@ function ProductManagementPage() {
 
         try {
             setLoading(true);
-            const response = await fetch('/watches/', {
+            const response = await fetch(`${API_BASE_URL}/watches/watches/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ function ProductManagementPage() {
     const handleDeleteProduct = useCallback(async (id) => {
         try {
             setLoading(true);
-            const response = await fetch(`/watches/${id}`, {
+            const response = await fetch(`${API_BASE_URL}/watches/${id}`, {
                 method: 'DELETE',
             });
 
@@ -123,84 +124,106 @@ function ProductManagementPage() {
         }
     }, []);
 
-    // Memoized sorted products
-    const memoizedProducts = useMemo(() => {
-        return products;
-    }, [products]);
+    const memoizedProducts = useMemo(() => products, [products]);
 
     if (loading) return <LoadingSpinner />;
     if (error) return <ErrorMessage message={error} />;
+
+    const handlePositiveNumberInput = (e, key) => {
+        const value = parseInt(e.target.value, 10);
+        if (value >= 0 || e.target.value === '') {
+            setNewProduct({ ...newProduct, [key]: value });
+        }
+    };
 
     return (
         <div className="product-management-page">
             <Header />
             <div className="product-management-container">
-                <h1>Product Management</h1>
+                <h1>Manage Products</h1>
                 {message && <div className="message">{message}</div>}
 
                 <div className="product-form">
                     <input
                         type="text"
-                        placeholder="Model"
+                        placeholder="Enter Model"
                         value={newProduct.model}
                         onChange={(e) => setNewProduct({ ...newProduct, model: e.target.value })}
                     />
                     <input
                         type="text"
-                        placeholder="Reference Number"
+                        placeholder="Enter Reference Number"
                         value={newProduct.reference_number}
                         onChange={(e) => setNewProduct({ ...newProduct, reference_number: e.target.value })}
                     />
                     <input
                         type="text"
-                        placeholder="Case Material"
+                        placeholder="Enter Case Material"
                         value={newProduct.case_material}
                         onChange={(e) => setNewProduct({ ...newProduct, case_material: e.target.value })}
                     />
                     <input
                         type="text"
-                        placeholder="Dial Color"
+                        placeholder="Enter Dial Color"
                         value={newProduct.dial_color}
                         onChange={(e) => setNewProduct({ ...newProduct, dial_color: e.target.value })}
                     />
                     <input
                         type="number"
-                        placeholder="Year"
+                        placeholder="Enter Year (e.g., 2024)"
                         value={newProduct.year}
-                        onChange={(e) => setNewProduct({ ...newProduct, year: parseInt(e.target.value) || '' })}
+                        onChange={(e) => handlePositiveNumberInput(e, 'year')}
                     />
                     <input
                         type="number"
-                        placeholder="Price"
-                        value={newProduct.price}
-                        onChange={(e) => setNewProduct({ ...newProduct, price: parseFloat(e.target.value) || '' })}
+                        placeholder="Enter Brand ID"
+                        value={newProduct.brand_id}
+                        onChange={(e) => handlePositiveNumberInput(e, 'brand_id')}
                     />
                     <input
                         type="number"
-                        placeholder="Stock"
-                        value={newProduct.stock}
-                        onChange={(e) => setNewProduct({ ...newProduct, stock: parseInt(e.target.value) || '' })}
+                        placeholder="Enter Condition ID"
+                        value={newProduct.condition_id}
+                        onChange={(e) => handlePositiveNumberInput(e, 'condition_id')}
+                    />
+                    <input
+                        type="number"
+                        placeholder="Enter Status ID"
+                        value={newProduct.status_id}
+                        onChange={(e) => handlePositiveNumberInput(e, 'status_id')}
                     />
                     <textarea
-                        placeholder="Description"
+                        placeholder="Enter Description"
                         value={newProduct.description}
                         onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
                     />
                     <input
+                        type="number"
+                        placeholder="Enter Price"
+                        value={newProduct.price}
+                        onChange={(e) => handlePositiveNumberInput(e, 'price')}
+                    />
+                    <input
+                        type="number"
+                        placeholder="Enter Stock"
+                        value={newProduct.stock}
+                        onChange={(e) => handlePositiveNumberInput(e, 'stock')}
+                    />
+                    <input
                         type="text"
-                        placeholder="Warranty Status"
+                        placeholder="Enter Warranty Status"
                         value={newProduct.warranty_status}
                         onChange={(e) => setNewProduct({ ...newProduct, warranty_status: e.target.value })}
                     />
                     <input
                         type="text"
-                        placeholder="Distributor"
+                        placeholder="Enter Distributor Name"
                         value={newProduct.distributor}
                         onChange={(e) => setNewProduct({ ...newProduct, distributor: e.target.value })}
                     />
                     <input
                         type="text"
-                        placeholder="Image Data"
+                        placeholder="Enter Image Data (Base64)"
                         value={newProduct.image_data}
                         onChange={(e) => setNewProduct({ ...newProduct, image_data: e.target.value })}
                     />
@@ -214,7 +237,7 @@ function ProductManagementPage() {
                             <th>Model</th>
                             <th>Price</th>
                             <th>Stock</th>
-                            <th>Actions</th>
+                            <th>Remove Product</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -225,7 +248,7 @@ function ProductManagementPage() {
                                 <td>${product.price}</td>
                                 <td>{product.stock}</td>
                                 <td>
-                                    <button onClick={() => handleDeleteProduct(product.watch_id)}>Delete</button>
+                                    <button onClick={() => handleDeleteProduct(product.watch_id)}>Remove</button>
                                 </td>
                             </tr>
                         ))}
