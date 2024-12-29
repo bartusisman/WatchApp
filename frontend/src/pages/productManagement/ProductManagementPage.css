@@ -1,41 +1,48 @@
-body {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-    min-height: 100vh; /* Ensure full viewport height */
+.product-management-page {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh; /* Sayfanın tam ekran boyutunu kapsaması */
+    background-color: #f9f9f9;
+    padding-top: 2250px; /* İçeriği header'dan aşağı kaydırır */
 }
 
+/* Container düzeni */
 .product-management-container {
-    padding: 200px 20px; /* Further increased padding for better spacing */
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     text-align: center;
-    flex-grow: 1; /* Ensure it expands to fill available space */
 }
 
+/* Form düzeni */
 .product-form {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 15px; /* Increase gap for better spacing */
-    margin-bottom: 30px; /* Add more space below the form */
+    gap: 15px;
+    margin-bottom: 30px;
 }
 
 .product-form input,
 .product-form textarea {
-    padding: 10px; /* Increase padding for better usability */
-    font-size: 16px; /* Slightly larger font size for readability */
+    padding: 10px;
+    font-size: 16px;
     border: 1px solid #ccc;
     border-radius: 4px;
-    width: 220px; /* Increase input width for better layout */
+    width: calc(33.33% - 10px); /* Input genişliklerini dengeler */
+    max-width: 300px;
+    box-sizing: border-box;
 }
 
 .product-form button {
-    padding: 10px 15px; /* Increase padding for better button size */
-    font-size: 16px; /* Larger font size for readability */
+    padding: 10px 15px;
+    font-size: 16px;
     color: white;
     background-color: #50d38a;
     border: none;
@@ -48,16 +55,17 @@ body {
     background-color: #4ac580;
 }
 
+/* Tablo düzeni */
 .product-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 30px; /* Add more margin for better spacing */
+    margin-top: 20px;
 }
 
 .product-table th,
 .product-table td {
     border: 1px solid #ddd;
-    padding: 10px; /* Increase padding for better readability */
+    padding: 10px;
     text-align: center;
 }
 
@@ -67,8 +75,8 @@ body {
 }
 
 .product-table td button {
-    padding: 8px 12px; /* Adjust padding for better button size */
-    font-size: 14px; /* Slightly larger font size */
+    padding: 8px 12px;
+    font-size: 14px;
     color: white;
     background-color: #e74c3c;
     border: none;
@@ -80,3 +88,4 @@ body {
 .product-table td button:hover {
     background-color: #c0392b;
 }
+
