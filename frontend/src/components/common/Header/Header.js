@@ -9,7 +9,7 @@ function Header() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Check if user is logged in by looking for token and username in localStorage
+        // Kullanıcının giriş yapıp yapmadığını kontrol et
         const token = localStorage.getItem('token');
         const storedUsername = localStorage.getItem('username');
         if (token && storedUsername) {
@@ -22,42 +22,42 @@ function Header() {
         e.preventDefault();
         if (searchQuery.trim()) {
             navigate(`/watches?q=${encodeURIComponent(searchQuery.trim())}`);
-            setSearchQuery(''); // Clear search input after search
+            setSearchQuery(''); // Arama alanını temizle
         }
     };
 
     const handleLogout = () => {
-        // Clear all user-related data from localStorage
+        // localStorage'dan kullanıcı bilgilerini temizle
         localStorage.clear();
-        
-        // Update state
+
+        // Durumu güncelle
         setIsLoggedIn(false);
         setUsername('');
-        
-        // Optional: Show a toast or notification
+
+        // Bildirim göster
         alert('Signing out...');
-        
-        // Redirect to home page and force a page refresh
+
+        // Ana sayfaya yönlendir ve sayfayı yenile
         window.location.href = '/';
     };
 
     return (
         <header className="main-header">
             <div className="left-section">
-                <img 
-                    src="/images/appLogo.png" 
-                    alt="Logo" 
+                <img
+                    src="/images/appLogo.png"
+                    alt="Logo"
                     className="header-logo"
                     onClick={() => navigate('/')}
                 />
-                <button 
-                    onClick={() => navigate('/watches')} 
+                <button
+                    onClick={() => navigate('/watches')}
                     className="nav-button list-watches"
                 >
                     Browse Watches
                 </button>
-                <button 
-                    onClick={() => navigate('/orders')} 
+                <button
+                    onClick={() => navigate('/orders')}
                     className="nav-button my-orders"
                 >
                     My Orders
@@ -66,17 +66,17 @@ function Header() {
 
             <div className="center-section">
                 <div className="search-container">
-                    <input 
-                        type="text" 
-                        placeholder="Search for watches, brands..." 
+                    <input
+                        type="text"
+                        placeholder="Search for watches, brands..."
                         className="search-input"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSearch(e)}
                     />
-                    <img 
-                        src="/images/mainPage/searchPic.png" 
-                        alt="Search" 
+                    <img
+                        src="/images/mainPage/searchPic.png"
+                        alt="Search"
                         className="search-icon"
                         onClick={handleSearch}
                     />
@@ -87,20 +87,30 @@ function Header() {
                 <div className="nav-buttons">
                     {isLoggedIn ? (
                         <>
-                            <button 
-                                onClick={() => navigate('/wishlist')} 
+                            <button
+                                onClick={() => navigate('/wishlist')}
                                 className="nav-button wishlist"
                             >
                                 Wishlist
                             </button>
 
-                            {/* Admin Panel Button */}
+                            {/* Product Manager Admin Panel Button */}
                             {username === 'product_manager' && (
-                                <button 
-                                    onClick={() => navigate('/admin')} 
+                                <button
+                                    onClick={() => navigate('/admin')}
                                     className="nav-button admin-panel"
                                 >
                                     Admin Panel
+                                </button>
+                            )}
+
+                            {/* Sales Manager Admin Panel Butonu */}
+                            {username === 'btekdemir@sabanciuniv.edu' && (
+                                <button
+                                    onClick={() => navigate('/admin/sales-manager')}
+                                    className="nav-button sales-panel"
+                                >
+                                    Sales Management
                                 </button>
                             )}
 
