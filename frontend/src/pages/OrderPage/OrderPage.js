@@ -59,16 +59,21 @@ const OrderPage = () => {
     };
 
     const handleCancelOrder = async (orderId) => {
+        const token = localStorage.getItem("token"); // Retrieve the token from localStorage
+    
         try {
-            const response = await fetch(`/orders/cancel/${orderId}`, {
+            const response = await fetch(`http://localhost:8000/orders/cancel/${orderId}`, {
                 method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
             });
-
+    
             if (!response.ok) {
                 throw new Error("Failed to cancel order");
             }
-
-            // Başarıyla iptal edildiyse, sipariş durumunu güncelle
+    
             setOrders((prevOrders) =>
                 prevOrders.map((order) =>
                     order.order_id === orderId
@@ -80,6 +85,7 @@ const OrderPage = () => {
             alert(`Failed to cancel order: ${error.message}`);
         }
     };
+    
 
     if (loading) {
         return (

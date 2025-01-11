@@ -220,7 +220,7 @@ def cancel_order(
     current_user: AppUser = Depends(get_current_user)
 ):
     """
-    Cancel an order if it's still processing.
+    Cancel an order by deleting it if it's still processing.
     Only the order owner or an Admin (role_id = 1) can cancel the order.
     """
     # 1. Fetch the Order
@@ -252,17 +252,20 @@ def cancel_order(
             watch.stock += item.quantity
             logger.info(f"Restored {item.quantity} units of Watch ID {item.watch_id} to stock.")
 
-    # 5. Update Order Status
-    order.status = "canceled"
-    db.commit()
-    db.refresh(order)
+    # 5. Delete the Order and Its Items # Deletes the order and its related items (if cascade is configured)
 
-    logger.info(f"Order ID {order.order_id} has been canceled by User ID {current_user.user_id}.")
+    # 6. Commit the Transaction
+    db.delete(order)
+    db.commit()
+    
+      # Clear the session cache
+
+
+    logger.info(f"Order ID {order.order_id} has been deleted by User ID {current_user.user_id}.")
 
     return {
-        "message": f"Order ID {order.order_id} has been successfully canceled.",
-        "order_id": order.order_id,
-        "status": order.status
+        "message": f"Order ID {order.order_id} has been successfully deleted.",
+        "order_id": order.order_id
     }
 
 
