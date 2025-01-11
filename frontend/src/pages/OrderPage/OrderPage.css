@@ -223,3 +223,18 @@
         font-size: 14px;
     }
 }
+.cancel-order-button {
+    background-color: #f44336; 
+    color: white; 
+    border: none; 
+    padding: 10px 20px; 
+    margin-left: 10px; 
+    cursor: pointer; 
+    border-radius: 5px; 
+    font-size: 14px; 
+    transition: background-color 0.3s ease; 
+}
+
+.cancel-order-button:hover {
+    background-color: #d32f2f; 
+}

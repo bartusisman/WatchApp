@@ -58,6 +58,29 @@ const OrderPage = () => {
         setSelectedInvoiceId(selectedInvoiceId === orderId ? null : orderId);
     };
 
+    const handleCancelOrder = async (orderId) => {
+        try {
+            const response = await fetch(`/orders/cancel/${orderId}`, {
+                method: "POST",
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to cancel order");
+            }
+
+            // Başarıyla iptal edildiyse, sipariş durumunu güncelle
+            setOrders((prevOrders) =>
+                prevOrders.map((order) =>
+                    order.order_id === orderId
+                        ? { ...order, status: "cancelled" }
+                        : order
+                )
+            );
+        } catch (error) {
+            alert(`Failed to cancel order: ${error.message}`);
+        }
+    };
+
     if (loading) {
         return (
             <div className="main-container">
@@ -129,6 +152,14 @@ const OrderPage = () => {
                                         >
                                             {selectedInvoiceId === order.order_id ? 'Hide Invoice' : 'Show Invoice'}
                                         </button>
+                                        {order.status === "processing" && (
+                                            <button
+                                                className="cancel-order-button"
+                                                onClick={() => handleCancelOrder(order.order_id)}
+                                            >
+                                                Cancel Order
+                                            </button>
+                                        )}
                                     </div>
                                     {selectedInvoiceId === order.order_id && (
                                         <div className="invoice-modal">
