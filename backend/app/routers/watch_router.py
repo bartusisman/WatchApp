@@ -5,7 +5,7 @@ from app.models.watch import Watch, WatchCategory, Category
 from app.models.brand import Brand
 from app.schemas.watch import WatchCreate, WatchUpdate, WatchResponse, WatchBrandResponse
 from app.models.review import Review
-from app.schemas.category import CategoryResponse
+from app.schemas.category import CategoryResponse, CategoryCreate
 from app.core.database import get_db
 from app.auth.jwt_auth import get_current_user
 from app.models.user import AppUser
@@ -456,7 +456,7 @@ def update_watch_stock(
 
 @router.post("/categories", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
-    category: CategoryResponse,
+    category: CategoryCreate,
     db: Session = Depends(get_db),
     current_user: AppUser = Depends(get_current_user)
 ):
@@ -466,11 +466,11 @@ def create_category(
     """
     try:
         # Role-based access control
-        if current_user.role_id != 2:
+        """if current_user.role_id != 2:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only Product Managers can create a category."
-            )
+            )"""
 
         # Check if the category already exists and is active
         existing_category = db.query(Category).filter(Category.name == category.name).first()
