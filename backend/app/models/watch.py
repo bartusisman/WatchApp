@@ -27,6 +27,7 @@ class Category(Base):
     category_id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
     description = Column(String(255), nullable=True)
+    is_deleted = Column(Boolean, default=False)
 
     # Relationship to watch through WatchCategory join table
     watches = relationship("Watch", secondary="watch_category", back_populates="category")
