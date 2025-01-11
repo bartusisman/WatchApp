@@ -457,8 +457,7 @@ def update_watch_stock(
 @router.post("/categories", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
     category: CategoryCreate,
-    db: Session = Depends(get_db),
-    current_user: AppUser = Depends(get_current_user)
+    db: Session = Depends(get_db)
 ):
     """
     Create a new category for watches.
@@ -481,7 +480,7 @@ def create_category(
                 existing_category.description = category.description  # Update description if needed
                 db.commit()
                 db.refresh(existing_category)
-                logger.info(f"Soft-deleted category '{category.name}' restored by User ID {current_user.user_id}")
+                logger.info(f"Soft-deleted category '{category.name}' restored by User ID ")
                 return {
                     "category_id": existing_category.category_id,
                     "name": existing_category.name,
@@ -498,14 +497,13 @@ def create_category(
         # Create a new category
         new_category = Category(
             name=category.name,
-            description=category.description,
-            is_deleted=False  # Ensure it's marked as active
-        )
+            description=category.description
+                    )
         db.add(new_category)
         db.commit()
         db.refresh(new_category)
 
-        logger.info(f"Category '{category.name}' created successfully by User ID {current_user.user_id}")
+        logger.info(f"Category '{category.name}' created successfully by User ID ")
 
         return {
             "category_id": new_category.category_id,
