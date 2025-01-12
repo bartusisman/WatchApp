@@ -39,7 +39,6 @@ const OrderPage = () => {
                         })
                     );
 
-                    // Fetch refund status if the order is delivered
                     let refundStatus = null;
                     if (order.status === "delivered") {
                         refundStatus = await fetchRefundStatus(order.order_id);
@@ -60,7 +59,7 @@ const OrderPage = () => {
     const fetchRefundStatus = async (orderId) => {
         const token = localStorage.getItem("token");
         try {
-            const response = await fetch(`http://localhost:8000/refund/status/${orderId}`, {
+            const response = await fetch(`http://localhost:8000/refund/`, {
                 method: "GET",
                 headers: {
                     "Authorization": `Bearer ${token}`,
@@ -68,11 +67,15 @@ const OrderPage = () => {
             });
 
             if (!response.ok) {
-                throw new Error("Failed to fetch refund status");
+                throw new Error("Failed to fetch refund requests");
             }
 
-            const data = await response.json();
-            return data.status; // Assume refund status is returned as 'pending', 'approved', etc.
+            const refundRequests = await response.json();
+            const matchingRequest = refundRequests.find(
+                (refund) => refund.order_id === orderId
+            );
+
+            return matchingRequest ? matchingRequest.status : null;
         } catch (error) {
             console.error(`Failed to fetch refund status for order ${orderId}:`, error);
             return null;
@@ -126,16 +129,7 @@ const OrderPage = () => {
                 throw new Error("Failed to create refund request");
             }
 
-            const responseData = await response.json();
-            console.log("Refund Request Successful:", responseData);
-
-            setOrders((prevOrders) =>
-                prevOrders.map((order) =>
-                    order.order_id === orderId
-                        ? { ...order, refundStatus: "pending" }
-                        : order
-                )
-            );
+            fetchOrders(); // Refresh orders to update refund status
         } catch (error) {
             alert(`Failed to create refund request: ${error.message}`);
         }
@@ -236,8 +230,8 @@ const OrderPage = () => {
                                             </button>
                                         )}
                                         {order.refundStatus && (
-                                            <p className="refund-status">
-                                                Refund Status: {order.refundStatus}
+                                            <p className={`refund-status refund-status-${order.refundStatus.toLowerCase()}`}>
+                                                <strong>Refund Status:</strong> <span>{order.refundStatus}</span>
                                             </p>
                                         )}
                                     </div>
