@@ -10,6 +10,7 @@ class Order(Base):
     status = Column(String(20), nullable=False, default="pending")  # e.g., pending, completed, failed
     created_at = Column(TIMESTAMP, default=func.now())
     updated_at = Column(TIMESTAMP, default=func.now(), onupdate=func.now())
+    order_address = Column(String(255), nullable=True)
 
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     refund_requests = relationship("RefundRequest", back_populates="order")
