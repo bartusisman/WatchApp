@@ -189,3 +189,41 @@ def get_invoice_summary(
         "total_revenue": float(revenue or 0),
         "total_profit": float(profit or 0)
     }
+
+# ✅ **5. Manually Update a Single Watch Price**
+@router.put("/update-price/{watch_id}")
+def update_price(
+    watch_id: int,
+    new_price: float = Query(..., description="The new price for the watch."),
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Manually update the price of a single watch.
+    """
+    if current_user.role_id != 3:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only sales managers can update prices."
+        )
+
+    watch = db.query(Watch).filter(Watch.watch_id == watch_id).first()
+    if not watch:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Watch with id {watch_id} not found."
+        )
+
+    old_price = watch.price
+    watch.price = new_price
+    db.commit()
+
+    logger.info(f"Price updated for watch_id {watch_id}: {old_price} -> {new_price}")
+
+    return {
+        "message": f"Price updated successfully for watch_id {watch_id}.",
+        "watch_id": watch_id,
+        "model": watch.model,
+        "old_price": old_price,
+        "new_price": new_price
+    }
