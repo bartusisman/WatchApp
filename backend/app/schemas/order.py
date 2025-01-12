@@ -29,6 +29,7 @@ class OrderResponse(BaseModel):
 
 class OrderCreate(BaseModel):
     basket_id: int
+    order_address: str
 
     class Config:
         orm_mode = True

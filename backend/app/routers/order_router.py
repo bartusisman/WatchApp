@@ -136,8 +136,21 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
                                 detail=f"Insufficient stock for watch {item.watch_id}")
         total_price += watch.price * item.quantity
 
+    # Determine the order address
+    order_address = order_data.order_address or current_user.home_address
+    if not order_address:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Order address is required and could not be determined"
+        )
+
     # Create the order
-    order = Order(user_id=basket.user_id, total_price=total_price, status="processing")
+    order = Order(
+        user_id=basket.user_id,
+        total_price=total_price,
+        status="processing",
+        order_address=order_address  # Set the order address
+    )
     db.add(order)
     db.flush()  # Generate order_id
 
@@ -180,6 +193,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         "status": order.status,
         "created_at": order.created_at,
         "updated_at": order.updated_at,
+        "order_address": order.order_address,  # Include order address in response
         "items": [
             {
                 "order_item_id": item.order_item_id,
@@ -340,7 +354,7 @@ def get_delivery_list(
             "customer_id": order.user_id,
             "customer_name": order.user.username,
             "customer_email": order.user.email,
-            "delivery_address": order.user.home_address,
+            "delivery_address": order.order_address,
             "products": [
                 {
                     "product_id": item.watch_id,
@@ -385,7 +399,7 @@ def get_delivery_details(
         "customer_id": order.user_id,
         "customer_name": order.user.username,
         "customer_email": order.user.email,
-        "delivery_address": order.user.home_address,
+        "delivery_address": order.order_address,
         "products": [
             {
                 "product_id": item.watch_id,
