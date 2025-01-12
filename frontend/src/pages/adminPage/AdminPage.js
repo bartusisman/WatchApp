@@ -32,16 +32,21 @@ const AdminPage = () => {
 
                         </div>
 
-                        {/* Stock Management */}
-                        <div className="admin-card">
-                            <h2>Stock Management</h2>
-                            <img
-                                src="/images/adminPage/stock.jpg"
-                                alt="Stock Management"
-                                className="admin-image"
-                            />
-                            <button className="admin-button">Manage Stock</button>
-                        </div>
+                            {/* Stock Management */}
+                            <div className="admin-card">
+                                <h2>Stock Management</h2>
+                                <img
+                                    src="/images/adminPage/stock.jpg"
+                                    alt="Stock Management"
+                                    className="admin-image"
+                                />
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/stock")}
+                                >
+                                    Manage Stock
+                                </button>
+                            </div>
 
                         {/* Delivery Management */}
                         <div className="admin-card">
