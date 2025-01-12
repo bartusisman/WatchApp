@@ -7,80 +7,75 @@ const AdminPage = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="admin-page">
+        <>
             <Header />
-            <div className="admin-content">
-                <div className="admin-container">
-                    <div className="admin-inner-content">
-                        <h1 className="admin-title">Product Manager Admin Panel</h1>
+            <div className="admin-page-container">
+                <div className="admin-content">
+                    <h1 className="admin-title">Product Manager Admin Panel</h1>
 
-                        <div className="admin-sections">
-                            {/* Product Management */}
-                            <div className="admin-card">
-                                <h2>Product & Category Management</h2>
-                                <img
-                                    src="/images/adminPage/watch.jpg"
-                                    alt="Product Management"
-                                    className="admin-image"
-                                />
-                                <button 
-                                    className="admin-button" 
-                                    onClick={() => navigate("/admin/products")} 
-                                >
-                                    Manage Products
-                                </button>
-                                <button className="admin-button">
-                                    Manage Categories
-                                </button>
-                            </div>
+                    <div className="admin-sections">
+                        {/* Product Management */}
+                        <div className="admin-card">
+                            <h2>Product & Category Management</h2>
+                            <img
+                                src="/images/adminPage/watch.jpg"
+                                alt="Product Management"
+                                className="admin-image"
+                            />
+                            <button className="admin-button">Manage Products</button>
+                            <button
+                                className="admin-button"
+                                onClick={() => navigate("/category-management")}
+                            >
+                                Manage Categories
+                            </button>
 
-                            {/* Stock Management */}
-                            <div className="admin-card">
-                                <h2>Stock Management</h2>
-                                <img
-                                    src="/images/adminPage/stock.jpg"
-                                    alt="Stock Management"
-                                    className="admin-image"
-                                />
-                                <button className="admin-button">
-                                    Manage Stock
-                                </button>
-                            </div>
+                        </div>
 
-                            {/* Delivery Management */}
-                            <div className="admin-card">
-                                <h2>Delivery Management</h2>
-                                <img
-                                    src="/images/adminPage/delivery.jpg"
-                                    alt="Delivery Management"
-                                    className="admin-image"
-                                />
-                                <button className="admin-button">View Delivery List</button>
-                                <button className="admin-button">View Invoices</button>
-                                <button className="admin-button">Delivered Products</button>
-                                <button className="admin-button">Addresses</button>
-                            </div>
+                        {/* Stock Management */}
+                        <div className="admin-card">
+                            <h2>Stock Management</h2>
+                            <img
+                                src="/images/adminPage/stock.jpg"
+                                alt="Stock Management"
+                                className="admin-image"
+                            />
+                            <button className="admin-button">Manage Stock</button>
+                        </div>
 
-                            {/* Comments Approval */}
-                            <div className="admin-card">
-                                <h2>Comments Approval</h2>
-                                <img
-                                    src="/images/adminPage/approve.jpg"
-                                    alt="Comments Approval"
-                                    className="admin-image"
-                                />
-                                <button
-                                    className="admin-button"
-                                    onClick={() => navigate("/admin/reviews")}
-                                >
-                                    Manage Reviews
-                                </button>
-                            </div>
+                        {/* Delivery Management */}
+                        <div className="admin-card">
+                            <h2>Delivery Management</h2>
+                            <img
+                                src="/images/adminPage/delivery.jpg"
+                                alt="Delivery Management"
+                                className="admin-image"
+                            />
+                            <button className="admin-button">View Delivery List</button>
+                            <button className="admin-button">View Invoices</button>
+                            <button className="admin-button">Delivered Products</button>
+                            <button className="admin-button">Addresses</button>
+                        </div>
+
+                        {/* Comments Approval */}
+                        <div className="admin-card">
+                            <h2>Comments Approval</h2>
+                            <img
+                                src="/images/adminPage/approve.jpg"
+                                alt="Comments Approval"
+                                className="admin-image"
+                            />
+                            <button
+                                className="admin-button"
+                                onClick={() => navigate("/admin/reviews")}
+                            >
+                                Manage Reviews
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
