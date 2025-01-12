@@ -11,7 +11,6 @@ const OrderPage = () => {
     const [error, setError] = useState(null);
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 
-    // Reusable fetchOrders function to get the latest orders
     const fetchOrders = async () => {
         const userId = localStorage.getItem("user_id");
         if (!userId) {
@@ -39,7 +38,14 @@ const OrderPage = () => {
                             return { ...item, watchDetails: watchData };
                         })
                     );
-                    return { ...order, items: itemsWithDetails };
+
+                    // Fetch refund status if the order is delivered
+                    let refundStatus = null;
+                    if (order.status === "delivered") {
+                        refundStatus = await fetchRefundStatus(order.order_id);
+                    }
+
+                    return { ...order, items: itemsWithDetails, refundStatus };
                 })
             );
 
@@ -51,7 +57,28 @@ const OrderPage = () => {
         }
     };
 
-    // Fetch orders on component mount
+    const fetchRefundStatus = async (orderId) => {
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch(`http://localhost:8000/refund/status/${orderId}`, {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch refund status");
+            }
+
+            const data = await response.json();
+            return data.status; // Assume refund status is returned as 'pending', 'approved', etc.
+        } catch (error) {
+            console.error(`Failed to fetch refund status for order ${orderId}:`, error);
+            return null;
+        }
+    };
+
     useEffect(() => {
         fetchOrders();
     }, []);
@@ -61,7 +88,7 @@ const OrderPage = () => {
     };
 
     const handleCancelOrder = async (orderId) => {
-        const token = localStorage.getItem("token"); // Retrieve the token from localStorage
+        const token = localStorage.getItem("token");
 
         try {
             const response = await fetch(`http://localhost:8000/orders/cancel/${orderId}`, {
@@ -76,11 +103,49 @@ const OrderPage = () => {
                 throw new Error("Failed to cancel order");
             }
 
-            // Refresh the orders list to show updated data
             fetchOrders();
         } catch (error) {
             alert(`Failed to cancel order: ${error.message}`);
         }
+    };
+
+    const handleRefundRequest = async (orderId, watchId) => {
+        const token = localStorage.getItem("token");
+
+        try {
+            const response = await fetch(`http://localhost:8000/refund`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ order_id: orderId, watch_id: watchId }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to create refund request");
+            }
+
+            const responseData = await response.json();
+            console.log("Refund Request Successful:", responseData);
+
+            setOrders((prevOrders) =>
+                prevOrders.map((order) =>
+                    order.order_id === orderId
+                        ? { ...order, refundStatus: "pending" }
+                        : order
+                )
+            );
+        } catch (error) {
+            alert(`Failed to create refund request: ${error.message}`);
+        }
+    };
+
+    const isWithin30Days = (dateString) => {
+        const orderDate = new Date(dateString);
+        const today = new Date();
+        const differenceInDays = (today - orderDate) / (1000 * 60 * 60 * 24);
+        return differenceInDays <= 30;
     };
 
     if (loading) {
@@ -161,6 +226,19 @@ const OrderPage = () => {
                                             >
                                                 Cancel Order
                                             </button>
+                                        )}
+                                        {order.status === "delivered" && isWithin30Days(order.created_at) && !order.refundStatus && (
+                                            <button
+                                                className="refund-request-button"
+                                                onClick={() => handleRefundRequest(order.order_id, order.items[0].watch_id)}
+                                            >
+                                                Request Refund
+                                            </button>
+                                        )}
+                                        {order.refundStatus && (
+                                            <p className="refund-status">
+                                                Refund Status: {order.refundStatus}
+                                            </p>
                                         )}
                                     </div>
                                     {selectedInvoiceId === order.order_id && (
