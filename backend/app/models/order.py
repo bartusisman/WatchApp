@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, ForeignKey, String, TIMESTAMP, DECIMAL, func
+from sqlalchemy import Column, Integer, ForeignKey, String, TIMESTAMP, DECIMAL, func, TEXT
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 
@@ -11,6 +11,7 @@ class Order(Base):
     created_at = Column(TIMESTAMP, default=func.now())
     updated_at = Column(TIMESTAMP, default=func.now(), onupdate=func.now())
     order_address = Column(String(255), nullable=True)
+    invoice_pdf = Column(TEXT, nullable=True)
 
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     refund_requests = relationship("RefundRequest", back_populates="order")

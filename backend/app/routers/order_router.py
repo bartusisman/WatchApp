@@ -149,7 +149,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         user_id=basket.user_id,
         total_price=total_price,
         status="processing",
-        order_address=order_address  # Set the order address
+        order_address=order_address
     )
     db.add(order)
     db.flush()  # Generate order_id
@@ -168,16 +168,23 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
             )
             db.add(order_item)
 
+        # Generate the invoice PDF
+        pdf_content = generate_invoice_pdf(order, db)
+        encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
+
+        # Save the encoded PDF in the order table
+        order.invoice_pdf = encoded_pdf
+
         # Delete the basket after successfully creating the order
         db.delete(basket)
 
         # Commit transaction
         db.commit()
         db.refresh(order)  # Refresh to include all relationships
+
+        # Send the invoice email
         send_invoice_email(order, current_user.email, db)
 
-        pdf_content = generate_invoice_pdf(order, db)
-        encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -193,7 +200,8 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         "status": order.status,
         "created_at": order.created_at,
         "updated_at": order.updated_at,
-        "order_address": order.order_address,  # Include order address in response
+        "order_address": order.order_address,
+        "invoice_pdf": order.invoice_pdf,  # Include the PDF in the response
         "items": [
             {
                 "order_item_id": item.order_item_id,
@@ -201,8 +209,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
                 "quantity": item.quantity,
                 "price": float(item.price),
             } for item in order.items
-        ],
-        "invoice_pdf": encoded_pdf
+        ]
     }
 
 

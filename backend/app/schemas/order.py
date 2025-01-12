@@ -21,6 +21,7 @@ class OrderResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     order_address: str
+    invoice_pdf: str 
     items: List[OrderItemResponse]
 
     class Config:
