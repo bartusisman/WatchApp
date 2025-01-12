@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from datetime import datetime, timedelta
 from app.core.database import get_db
 from app.models.refundrequest import RefundRequest
-from app.models.order import Order
+from app.models.order import Order, OrderItem
 from app.models.watch import Watch
 from app.models.user import AppUser
 from app.schemas import RefundRequestCreate, RefundRequestResponse
@@ -67,15 +67,22 @@ def create_refund_request(
     Create a refund request for a specific watch from an order.
     """
     # Check if the order exists and belongs to the current user
-    order = db.query(Order).filter(
-        Order.order_id == refund_request.order_id,
-        Order.customer_id == current_user.user_id
-    ).first()
+    order = (
+        db.query(OrderItem)
+        .join(Order, Order.order_id == OrderItem.order_id)
+        .filter(
+            OrderItem.order_id == refund_request.order_id,
+            Order.user_id == current_user.user_id,  # Ensure the order belongs to the current user
+            OrderItem.watch_id == refund_request.watch_id  # Ensure the watch exists in the order
+        )
+        .options(joinedload(OrderItem.watch))  # Eager load watch details
+        .first()
+    )
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
     # Ensure the refund request is within 30 days of purchase
-    if datetime.utcnow() > order.purchase_date + timedelta(days=30):
+    if datetime.utcnow() > order.created_at + timedelta(days=30):
         raise HTTPException(status_code=400, detail="Refund period expired")
 
     # Check if the watch exists in the order
@@ -83,8 +90,7 @@ def create_refund_request(
     if not watch:
         raise HTTPException(status_code=404, detail="Watch not found in the order")
 
-    # Calculate the refund amount based on the purchase price (including discount)
-    refund_amount = order.product_price  # Use the purchase price stored in the order
+    refund_amount = order.price 
 
     # Create a refund request
     refund = RefundRequest(
