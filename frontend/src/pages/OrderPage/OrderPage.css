@@ -262,18 +262,21 @@
     margin-left: 10px;
 }
 
-.refund-status-pending {
-    background-color: #ffeb3b; /* Yellow background */
-    color: #000; /* Black text */
+.refund-status {
+    color: #000; /* Black text for the entire status */
+    font-weight: bold; /* Bold for the entire status */
 }
 
-.refund-status-approved {
-    background-color: #4caf50; /* Green background */
-    color: #fff; /* White text */
+.refund-status .response-pending {
+    color: #948606; /* Yellow text for pending response */
 }
 
-.refund-status-rejected {
-    background-color: #f44336; /* Red background */
-    color: #fff; /* White text */
+.refund-status .response-approved {
+    color: #4caf50; /* Green text for approved response */
 }
+
+.refund-status .response-rejected {
+    color: #f44336; /* Red text for rejected response */
+}
+
 
