@@ -352,13 +352,11 @@ def get_delivery_list(
         {
             "delivery_id": order.order_id,
             "customer_id": order.user_id,
-            "customer_name": order.user.username,
-            "customer_email": order.user.email,
             "delivery_address": order.order_address,
             "products": [
                 {
-                    "product_id": item.watch_id,
-                    "product_model": item.watch.model,
+                    "order_item_id": item.order_item_id,
+                    "watch_id": item.watch_id,
                     "quantity": item.quantity,
                     "price": float(item.price)
                 } for item in order.items
@@ -397,13 +395,11 @@ def get_delivery_details(
     return {
         "delivery_id": order.order_id,
         "customer_id": order.user_id,
-        "customer_name": order.user.username,
-        "customer_email": order.user.email,
         "delivery_address": order.order_address,
         "products": [
             {
-                "product_id": item.watch_id,
-                "product_model": item.watch.model,
+                "order_item_id": item.order_item_id,
+                "watch_id": item.watch_id,
                 "quantity": item.quantity,
                 "price": float(item.price)
             } for item in order.items
