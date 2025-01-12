@@ -9,11 +9,53 @@ from app.models.user import AppUser
 from app.schemas import RefundRequestCreate, RefundRequestResponse
 from app.auth.jwt_auth import get_current_user
 from typing import List
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 
 router = APIRouter(
     prefix="/refund",
     tags=["Refund"],
 )
+
+def send_refund_email(user_email: str, total_price: int):
+    """
+    Sends an email notifying the user of refund approval.
+    """
+    # SMTP Configuration
+    smtp_server = "smtp.gmail.com"
+    smtp_port = 587
+    sender_email = "watchapp308@gmail.com"
+    sender_password = "bvzj mtws qvxm tsnz"
+
+    # Email Content
+    subject = f"Refund Approved"
+    body = f"""
+    Dear Customer,
+
+    Your refund request has been approved.
+    The refunded amount is ${total_price:.2f}.
+    The amount will be processed back to your original payment method shortly.
+
+    Thank you for shopping with us.
+
+    Best regards,
+    WatchApp Team
+    """
+
+    # Build the email
+    msg = MIMEMultipart()
+    msg["From"] = sender_email
+    msg["To"] = user_email
+    msg["Subject"] = subject
+    msg.attach(MIMEText(body, "plain"))
+
+    # Send the email
+    with smtplib.SMTP(smtp_server, smtp_port) as server:
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, user_email, msg.as_string())
+
 
 @router.post("/", response_model=RefundRequestResponse)
 def create_refund_request(
@@ -26,7 +68,7 @@ def create_refund_request(
     """
     # Check if the order exists and belongs to the current user
     order = db.query(Order).filter(
-        Order.id == refund_request.order_id,
+        Order.order_id == refund_request.order_id,
         Order.customer_id == current_user.user_id
     ).first()
     if not order:
@@ -106,6 +148,15 @@ def approve_refund_request(
     # Approve the refund
     refund.status = "approved"
     db.commit()
+    user = db.query(AppUser).filter(AppUser.user_id == refund.user_id).first()
+    if user:
+        try:
+            send_refund_email(user.email, refund.refund_amount)
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Refund approved, but email could not be sent: {str(e)}"
+            )
     return refund
 
 
