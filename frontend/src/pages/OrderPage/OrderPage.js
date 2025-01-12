@@ -11,7 +11,8 @@ const OrderPage = () => {
     const [error, setError] = useState(null);
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 
-    useEffect(() => {
+    // Reusable fetchOrders function to get the latest orders
+    const fetchOrders = async () => {
         const userId = localStorage.getItem("user_id");
         if (!userId) {
             setError("User is not logged in.");
@@ -19,38 +20,39 @@ const OrderPage = () => {
             return;
         }
 
-        const fetchOrders = async () => {
-            try {
-                const response = await fetch(`/orders/user/${userId}`);
-                if (!response.ok) {
-                    throw new Error("Failed to fetch orders");
-                }
-                const data = await response.json();
-
-                const ordersWithDetails = await Promise.all(
-                    data.map(async (order) => {
-                        const itemsWithDetails = await Promise.all(
-                            order.items.map(async (item) => {
-                                const watchResponse = await fetch(`/watches/${item.watch_id}`);
-                                if (!watchResponse.ok) {
-                                    throw new Error("Failed to fetch watch details");
-                                }
-                                const watchData = await watchResponse.json();
-                                return { ...item, watchDetails: watchData };
-                            })
-                        );
-                        return { ...order, items: itemsWithDetails };
-                    })
-                );
-
-                setOrders(ordersWithDetails);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
+        try {
+            const response = await fetch(`/orders/user/${userId}`);
+            if (!response.ok) {
+                throw new Error("Failed to fetch orders");
             }
-        };
+            const data = await response.json();
 
+            const ordersWithDetails = await Promise.all(
+                data.map(async (order) => {
+                    const itemsWithDetails = await Promise.all(
+                        order.items.map(async (item) => {
+                            const watchResponse = await fetch(`/watches/${item.watch_id}`);
+                            if (!watchResponse.ok) {
+                                throw new Error("Failed to fetch watch details");
+                            }
+                            const watchData = await watchResponse.json();
+                            return { ...item, watchDetails: watchData };
+                        })
+                    );
+                    return { ...order, items: itemsWithDetails };
+                })
+            );
+
+            setOrders(ordersWithDetails);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Fetch orders on component mount
+    useEffect(() => {
         fetchOrders();
     }, []);
 
@@ -60,7 +62,7 @@ const OrderPage = () => {
 
     const handleCancelOrder = async (orderId) => {
         const token = localStorage.getItem("token"); // Retrieve the token from localStorage
-    
+
         try {
             const response = await fetch(`http://localhost:8000/orders/cancel/${orderId}`, {
                 method: "POST",
@@ -69,23 +71,17 @@ const OrderPage = () => {
                     "Content-Type": "application/json",
                 },
             });
-    
+
             if (!response.ok) {
                 throw new Error("Failed to cancel order");
             }
-    
-            setOrders((prevOrders) =>
-                prevOrders.map((order) =>
-                    order.order_id === orderId
-                        ? { ...order, status: "cancelled" }
-                        : order
-                )
-            );
+
+            // Refresh the orders list to show updated data
+            fetchOrders();
         } catch (error) {
             alert(`Failed to cancel order: ${error.message}`);
         }
     };
-    
 
     if (loading) {
         return (
