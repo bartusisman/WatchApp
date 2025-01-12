@@ -58,10 +58,18 @@ const AdminPage = () => {
                                     alt="Delivery Management"
                                     className="admin-image"
                                 />
-                                <button className="admin-button">View Delivery List</button>
-                                <button className="admin-button">View Invoices</button>
-                                <button className="admin-button">Delivered Products</button>
-                                <button className="admin-button">Addresses</button>
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/deliveries")}
+                                >
+                                    View Delivery List
+                                </button>
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/delivered")}
+                                >
+                                    Delivered Products
+                                </button>
                             </div>
 
                             {/* Comments Approval */}

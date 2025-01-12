@@ -1,0 +1,139 @@
+.orders-table-wrapper {
+    width: 100%;
+    margin: 20px 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.orders-table-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 1px;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 800px;
+}
+
+.orders-table th,
+.orders-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+.orders-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.orders-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.customer-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.customer-id {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.price-column {
+    font-weight: 600;
+    color: #28a745;
+}
+
+.date-column {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-badge.processing {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-badge.canceled {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.actions-column {
+    min-width: 200px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.invoice-btn,
+.cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.invoice-btn {
+    background-color: #4caf50;
+    color: white;
+}
+
+.invoice-btn:hover {
+    background-color: #43a047;
+}
+
+.cancel-btn {
+    background-color: #f44336;
+    color: white;
+}
+
+.cancel-btn:hover {
+    background-color: #e53935;
+}
+
+.fas {
+    font-size: 0.9em;
+}
+
+@media (max-width: 1024px) {
+    .orders-table th,
+    .orders-table td {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .orders-table-container {
+        border-radius: 0;
+    }
+} 
