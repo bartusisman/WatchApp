@@ -17,6 +17,7 @@ import { ShoppingCartProvider } from "./context/ShoppingCartContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import ProductManagementPage from "./pages/productManagement/ProductManagementPage"; 
 import SalesManagerAdminPage from "./pages/adminPage/SalesManagerAdminPage"; 
+import ManageStock from "./pages/adminPage/ManageStock";
 
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
                             <Route path="/admin/reviews" element={<ReviewManagement />} />
                             <Route path="/admin/products" element={<ProductManagementPage />} /> 
                             <Route path="/admin/sales-manager" element={<SalesManagerAdminPage />} />
+                            <Route path="/admin/stock" element={<ManageStock />} />
                         </Routes>
                     </Router>
                 </ShoppingCartProvider>

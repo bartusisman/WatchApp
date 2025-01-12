@@ -42,7 +42,10 @@ const AdminPage = () => {
                                     alt="Stock Management"
                                     className="admin-image"
                                 />
-                                <button className="admin-button">
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/stock")}
+                                >
                                     Manage Stock
                                 </button>
                             </div>
