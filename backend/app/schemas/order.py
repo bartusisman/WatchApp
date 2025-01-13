@@ -20,6 +20,8 @@ class OrderResponse(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+    order_address: str
+    invoice_pdf: str 
     items: List[OrderItemResponse]
 
     class Config:
@@ -28,6 +30,7 @@ class OrderResponse(BaseModel):
 
 class OrderCreate(BaseModel):
     basket_id: int
+    order_address: str
 
     class Config:
         orm_mode = True

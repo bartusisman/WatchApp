@@ -33,13 +33,15 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
             username=user.username,
             email=user.email,
             password=hashed_password,
+            home_address=user.home_address,
+            tax_id = user.tax_id,
             role_id=1
         )
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
         logger.info("User %s successfully registered", user.username)
-        return db_user
+        return UserResponse.from_orm(db_user)
     except Exception as e:
         db.rollback()
         logger.error("Error creating user %s: %s", user.username, str(e))
@@ -62,7 +64,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
             )
 
         logger.info("User ID %s successfully retrieved", user_id)
-        return db_user
+        return UserResponse.from_orm(db_user)
 
     except Exception as e:
         logger.error("Error retrieving user ID %s: %s", user_id, str(e))

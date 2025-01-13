@@ -32,30 +32,43 @@ const AdminPage = () => {
 
                         </div>
 
-                        {/* Stock Management */}
-                        <div className="admin-card">
-                            <h2>Stock Management</h2>
-                            <img
-                                src="/images/adminPage/stock.jpg"
-                                alt="Stock Management"
-                                className="admin-image"
-                            />
-                            <button className="admin-button">Manage Stock</button>
-                        </div>
+                            {/* Stock Management */}
+                            <div className="admin-card">
+                                <h2>Stock Management</h2>
+                                <img
+                                    src="/images/adminPage/stock.jpg"
+                                    alt="Stock Management"
+                                    className="admin-image"
+                                />
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/stock")}
+                                >
+                                    Manage Stock
+                                </button>
+                            </div>
 
-                        {/* Delivery Management */}
-                        <div className="admin-card">
-                            <h2>Delivery Management</h2>
-                            <img
-                                src="/images/adminPage/delivery.jpg"
-                                alt="Delivery Management"
-                                className="admin-image"
-                            />
-                            <button className="admin-button">View Delivery List</button>
-                            <button className="admin-button">View Invoices</button>
-                            <button className="admin-button">Delivered Products</button>
-                            <button className="admin-button">Addresses</button>
-                        </div>
+                            {/* Delivery Management */}
+                            <div className="admin-card">
+                                <h2>Delivery Management</h2>
+                                <img
+                                    src="/images/adminPage/delivery.jpg"
+                                    alt="Delivery Management"
+                                    className="admin-image"
+                                />
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/deliveries")}
+                                >
+                                    View Delivery List
+                                </button>
+                                <button 
+                                    className="admin-button"
+                                    onClick={() => navigate("/admin/delivered")}
+                                >
+                                    Delivered Products
+                                </button>
+                            </div>
 
                         {/* Comments Approval */}
                         <div className="admin-card">

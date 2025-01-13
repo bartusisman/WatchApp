@@ -136,8 +136,21 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
                                 detail=f"Insufficient stock for watch {item.watch_id}")
         total_price += watch.price * item.quantity
 
+    # Determine the order address
+    order_address = order_data.order_address or current_user.home_address
+    if not order_address:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Order address is required and could not be determined"
+        )
+
     # Create the order
-    order = Order(user_id=basket.user_id, total_price=total_price, status="processing")
+    order = Order(
+        user_id=basket.user_id,
+        total_price=total_price,
+        status="processing",
+        order_address=order_address
+    )
     db.add(order)
     db.flush()  # Generate order_id
 
@@ -155,16 +168,23 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
             )
             db.add(order_item)
 
+        # Generate the invoice PDF
+        pdf_content = generate_invoice_pdf(order, db)
+        encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
+
+        # Save the encoded PDF in the order table
+        order.invoice_pdf = encoded_pdf
+
         # Delete the basket after successfully creating the order
         db.delete(basket)
 
         # Commit transaction
         db.commit()
         db.refresh(order)  # Refresh to include all relationships
+
+        # Send the invoice email
         send_invoice_email(order, current_user.email, db)
 
-        pdf_content = generate_invoice_pdf(order, db)
-        encoded_pdf = base64.b64encode(pdf_content).decode('utf-8')
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -180,6 +200,8 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
         "status": order.status,
         "created_at": order.created_at,
         "updated_at": order.updated_at,
+        "order_address": order.order_address,
+        "invoice_pdf": order.invoice_pdf,  # Include the PDF in the response
         "items": [
             {
                 "order_item_id": item.order_item_id,
@@ -187,8 +209,7 @@ def create_order(order_data: OrderCreate, db: Session = Depends(get_db), current
                 "quantity": item.quantity,
                 "price": float(item.price),
             } for item in order.items
-        ],
-        "invoice_pdf": encoded_pdf
+        ]
     }
 
 
@@ -338,13 +359,11 @@ def get_delivery_list(
         {
             "delivery_id": order.order_id,
             "customer_id": order.user_id,
-            "customer_name": order.user.username,
-            "customer_email": order.user.email,
-            "delivery_address": order.user.home_address,
+            "delivery_address": order.order_address,
             "products": [
                 {
-                    "product_id": item.watch_id,
-                    "product_model": item.watch.model,
+                    "order_item_id": item.order_item_id,
+                    "watch_id": item.watch_id,
                     "quantity": item.quantity,
                     "price": float(item.price)
                 } for item in order.items
@@ -383,13 +402,11 @@ def get_delivery_details(
     return {
         "delivery_id": order.order_id,
         "customer_id": order.user_id,
-        "customer_name": order.user.username,
-        "customer_email": order.user.email,
-        "delivery_address": order.user.home_address,
+        "delivery_address": order.order_address,
         "products": [
             {
-                "product_id": item.watch_id,
-                "product_model": item.watch.model,
+                "order_item_id": item.order_item_id,
+                "watch_id": item.watch_id,
                 "quantity": item.quantity,
                 "price": float(item.price)
             } for item in order.items

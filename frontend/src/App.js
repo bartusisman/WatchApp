@@ -15,10 +15,11 @@ import AdminPage from "./pages/adminPage/AdminPage";
 import ReviewManagement from "./pages/adminPage/ReviewManagement";
 import { ShoppingCartProvider } from "./context/ShoppingCartContext";
 import { WishlistProvider } from "./context/WishlistContext";
-import ProductManagementPage from "./pages/productManagement/ProductManagementPage"; 
-import SalesManagerAdminPage from "./pages/adminPage/SalesManagerAdminPage"; 
-import CategoryManagementPage from './pages/adminPage/categoryManagementPage';
-
+import ProductManagementPage from "./pages/productManagement/ProductManagementPage";
+import SalesManagerAdminPage from "./pages/adminPage/SalesManagerAdminPage";
+import ManageStock from "./pages/adminPage/ManageStock";
+import DeliveryList from "./pages/adminPage/deliveryManagement/DeliveryList";
+import DeliveryDetails from "./pages/adminPage/deliveryManagement/DeliveryDetails";
 
 
 function App() {
@@ -40,9 +41,11 @@ function App() {
                             <Route path="/wishlist" element={<WishlistPage />} />
                             <Route path="/admin" element={<AdminPage />} />
                             <Route path="/admin/reviews" element={<ReviewManagement />} />
-                            <Route path="/admin/products" element={<ProductManagementPage />} /> 
+                            <Route path="/admin/products" element={<ProductManagementPage />} />
                             <Route path="/admin/sales-manager" element={<SalesManagerAdminPage />} />
-                            <Route path="/category-management" element={<CategoryManagementPage />} />
+                            <Route path="/admin/stock" element={<ManageStock />} />
+                            <Route path="/admin/deliveries" element={<DeliveryList />} />
+                            <Route path="/admin/deliveries/:id" element={<DeliveryDetails />} />
                         </Routes>
                     </Router>
                 </ShoppingCartProvider>

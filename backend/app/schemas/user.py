@@ -8,6 +8,8 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
+    home_address: str
+    tax_id: str
 
 class UserLogin(BaseModel):
     username: Union[str, EmailStr]  # Allow login with either username or email
@@ -16,6 +18,8 @@ class UserLogin(BaseModel):
 class UserResponse(UserBase):
     user_id: int
     created_at: datetime
+    home_address: str
+    tax_id: str
 
     class Config:
-        from_attributes = True
+        orm_mode = True
