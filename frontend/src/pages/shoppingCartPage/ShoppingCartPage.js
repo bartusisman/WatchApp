@@ -16,6 +16,7 @@ const ShoppingCartPage = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [showAddress, setShowAddress] = useState(false);
+    const [addressData, setAddressData] = useState(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -69,6 +70,12 @@ const ShoppingCartPage = () => {
             return;
         }
 
+        if (!addressData) {
+            alert('Please provide shipping address');
+            setShowAddress(true);
+            return;
+        }
+
         setIsProcessing(true);
         
         try {
@@ -83,6 +90,9 @@ const ShoppingCartPage = () => {
             if (!user.user_id) {
                 throw new Error('User ID not found');
             }
+
+            // Format the address string
+            const formattedAddress = `${addressData.address}, ${addressData.city}, ${addressData.state} ${addressData.zipCode}`;
 
             // Step 1: Get user's basket
             const basketResponse = await fetch(`http://localhost:8000/basket/${user.user_id}`, {
@@ -124,7 +134,7 @@ const ShoppingCartPage = () => {
                 }
             }
 
-            // Step 3: Create order
+            // Step 3: Create order with address
             const orderResponse = await fetch('http://localhost:8000/orders/', {
                 method: 'POST',
                 headers: {
@@ -135,7 +145,8 @@ const ShoppingCartPage = () => {
                     'Expires': '0'
                 },
                 body: JSON.stringify({
-                    basket_id: basketId
+                    basket_id: basketId,
+                    order_address: formattedAddress
                 })
             });
 
@@ -194,8 +205,8 @@ const ShoppingCartPage = () => {
         navigate('/orders');
     };
 
-    const handleAddressSubmit = async (addressData) => {
-        console.log('Address submitted:', addressData);
+    const handleAddressSubmit = async (formData) => {
+        setAddressData(formData);
         setShowAddress(false);
         setShowPayment(true);
     };
