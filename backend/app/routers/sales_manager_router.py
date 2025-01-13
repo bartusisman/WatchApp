@@ -169,12 +169,14 @@ def export_invoices_to_pdf(
 
 
 # ✅ **4. Revenue, Profit, and Loss Summary**
+from sqlalchemy import select
+
 @router.get("/invoices/summary")
 def get_invoice_summary(
     start_date: date = Query(...),
     end_date: date = Query(...),
     db: Session = Depends(get_db),
-    current_user: AppUser = Depends(get_current_user)
+    current_user: AppUser = Depends(get_current_user),
 ):
     """
     Get a summary of revenue, profit, and loss for a given period.
@@ -182,17 +184,24 @@ def get_invoice_summary(
     if current_user.role_id != 3:
         raise HTTPException(status_code=403, detail="Only Sales Managers can access this data.")
 
-    revenue = db.query(func.sum(Order.total_price)).filter(Order.created_at.between(start_date, end_date)).scalar()
-    profit = db.query(func.sum(OrderItem.quantity * (Watch.price - Watch.watch_cost))) \
-        .join(OrderItem, OrderItem.watch_id == Watch.watch_id) \
+    # Revenue calculation
+    revenue = db.query(func.sum(Order.total_price)) \
+        .filter(Order.created_at.between(start_date, end_date)).scalar()
+
+    # Profit calculation: Explicitly join Order, OrderItem, and Watch
+    profit = db.query(
+        func.sum(OrderItem.quantity * (Watch.price - Watch.watch_cost))
+    ).select_from(Order).join(OrderItem, OrderItem.order_id == Order.order_id) \
+        .join(Watch, Watch.watch_id == OrderItem.watch_id) \
         .filter(Order.created_at.between(start_date, end_date)).scalar()
 
     return {
         "start_date": start_date,
         "end_date": end_date,
         "total_revenue": float(revenue or 0),
-        "total_profit": float(profit or 0)
+        "total_profit": float(profit or 0),
     }
+
 
 # ✅ **5. Manually Update a Single Watch Price**
 @router.put("/update-price/{watch_id}")

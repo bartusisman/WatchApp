@@ -74,12 +74,8 @@ function Header() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSearch(e)}
                     />
-                    <img
-                        src="/images/mainPage/searchPic.png"
-                        alt="Search"
-                        className="search-icon"
-                        onClick={handleSearch}
-                    />
+                 
+                
                 </div>
             </div>
 

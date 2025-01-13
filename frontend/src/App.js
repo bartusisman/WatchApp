@@ -21,6 +21,7 @@ import ManageStock from "./pages/adminPage/ManageStock";
 import DeliveryList from "./pages/adminPage/deliveryManagement/DeliveryList";
 import DeliveryDetails from "./pages/adminPage/deliveryManagement/DeliveryDetails";
 import RefundApprovalPage from "./pages/RefundApprovalPage";
+import RevenueAnalysisPage from "./pages/RevenueAnalysisPage";
 
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
                 <ShoppingCartProvider>
                     <Router>
                         <Routes>
+                            <Route path="/sales/revenue-analysis" element={<RevenueAnalysisPage />} />
                             <Route path="/" element={<Main />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/signup" element={<Register />} />
