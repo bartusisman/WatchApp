@@ -4,6 +4,7 @@ import "./SalesManagerAdminPage.css";
 import Header from "../../components/common/Header/Header";
 
 
+
 function SalesManagerAdminPage() {
     const navigate = useNavigate();
 

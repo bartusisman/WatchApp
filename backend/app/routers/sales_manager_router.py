@@ -24,6 +24,8 @@ router = APIRouter(prefix="/sales-manager", tags=["Sales Manager"])
 
 
 # ✅ **1. Apply Discounts to Selected Watches**
+from decimal import Decimal  # Import Decimal
+
 @router.post("/apply-discount")
 def apply_discount(
     discount_data: DiscountRequest,
@@ -40,7 +42,7 @@ def apply_discount(
             detail="Only sales managers can apply discounts."
         )
 
-    discount_rate = discount_data.discount_rate
+    discount_rate = Decimal(discount_data.discount_rate)  # Convert discount_rate to Decimal
     watch_ids = discount_data.watch_ids
 
     if not watch_ids:
@@ -60,7 +62,7 @@ def apply_discount(
     for watch in watches:
         if watch.price is None:
             continue
-        watch.price = watch.price * (1 - discount_rate)
+        watch.price = watch.price * (1 - discount_rate)  # Perform the calculation safely
         watch.discount_rate = discount_rate
         updated_watch_ids.append(watch.watch_id)
     db.commit()
@@ -80,6 +82,7 @@ def apply_discount(
         "discount_rate": discount_rate,
         "discounted_watch_ids": updated_watch_ids
     }
+
 
 
 # ✅ **2. View Invoices in a Given Date Range (JSON)**

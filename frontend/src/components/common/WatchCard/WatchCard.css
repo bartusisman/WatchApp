@@ -1,3 +1,4 @@
+/* General Watch Card */
 .watch-card {
     background: white;
     border-radius: 12px;
@@ -7,37 +8,39 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    width: 300px;
-    height: 400px;
+    width: 280px; /* Adjusted width to fit better */
+    height: auto; /* Allow dynamic height */
     box-sizing: border-box;
     flex-shrink: 0;
     margin-bottom: 24px;
 }
 
+/* Hover effect */
 .watch-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* Image Container */
 .watch-image-container {
     position: relative;
-    width: 300px;
-    height: 240px;
+    width: 100%;
+    height: 200px; /* Fixed height to keep images consistent */
     background-color: #f8f9fa;
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .watch-image {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 300px;
-    height: 240px;
+    max-width: 100%; /* Ensure image doesn't overflow */
+    max-height: 100%;
     object-fit: contain;
-    padding: 16px;
+    padding: 8px; /* Reduce padding for better fit */
     box-sizing: border-box;
 }
 
+/* Favorite Button */
 .favorite-button {
     position: absolute;
     top: 12px;
@@ -52,6 +55,7 @@
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
 }
 
 .favorite-button img {
@@ -59,15 +63,17 @@
     height: 20px;
 }
 
+/* Watch Info Section */
 .watch-info {
     padding: 16px;
-    height: 160px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 8px; /* Add spacing between elements */
     box-sizing: border-box;
 }
 
+/* Header: Brand, Model, and Reference */
 .watch-header {
     display: flex;
     flex-direction: column;
@@ -76,10 +82,13 @@
 
 .watch-model {
     font-size: 16px;
-    line-height: 1.2;
+    line-height: 1.4;
     margin: 0;
     color: #333;
     font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .watch-brand {
@@ -93,24 +102,90 @@
 .watch-reference {
     font-size: 13px;
     color: #888;
-    margin: 4px 0 0 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
-.watch-price-container {
-    margin-top: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 12px;
-    border-top: 1px solid #eee;
-}
 
-.watch-price {
-    font-size: 18px;
+.price-input {
+    font-size: 16px;
     font-weight: 600;
-    color: #2ecc71;
+    color: #333;
+    border: 1px solid #ddd;
+    padding: 4px 8px;
+    border-radius: 4px;
+    max-width: 100px;
+    transition: all 0.2s ease;
+}
+
+.price-input.editing {
+    border-color: #2ecc71;
+    background-color: #f9fff9;
+    outline: none;
+}
+
+.price-input:focus {
+    border-color: #2ecc71;
+    outline: none;
 }
 
 .shipping-info {
     font-size: 12px;
+    color: #888;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.price-input-disabled {
+    background-color: #f5f5f5;
+    color: #999;
+    border: 1px solid #ddd;
+    pointer-events: none; /* Prevent any interaction */
+    cursor: not-allowed;
+}
+
+/* Watch Price Container */
+.watch-price-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Add gap between old price, new price, and discount info */
+}
+
+/* Discounted Prices Wrapper */
+.discounted-prices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px; /* Add smaller gap between prices and discount info */
+}
+
+/* Original Price (Strikethrough) */
+.original-price {
+    text-decoration: line-through;
+    color: #888;
+    font-size: 14px; /* Reduce font size */
+    margin-bottom: 4px; /* Add spacing below */
+}
+
+/* Discounted Price */
+.discounted-price {
+    color: #2ecc71;
+    font-size: 16px; /* Slightly larger font for emphasis */
+    font-weight: bold;
+    margin-bottom: 4px; /* Add spacing below */
+}
+
+/* Discount Percentage */
+.discount-info {
+    font-size: 14px; /* Reduce font size */
+    color: #999;
+}
+
+/* Shipping Info */
+.shipping-info {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
 }

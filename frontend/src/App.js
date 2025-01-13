@@ -20,6 +20,7 @@ import SalesManagerAdminPage from "./pages/adminPage/SalesManagerAdminPage";
 import CategoryManagementPage from './pages/adminPage/categoryManagementPage';
 
 
+
 function App() {
     return (
         <div className="App">
