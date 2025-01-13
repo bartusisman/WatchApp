@@ -22,6 +22,7 @@ import DeliveryList from "./pages/adminPage/deliveryManagement/DeliveryList";
 import DeliveryDetails from "./pages/adminPage/deliveryManagement/DeliveryDetails";
 import RefundApprovalPage from "./pages/RefundApprovalPage";
 import RevenueAnalysisPage from "./pages/RevenueAnalysisPage";
+import InvoiceManagementPage from "./pages/InvoiceManagementPage";
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
                 <ShoppingCartProvider>
                     <Router>
                         <Routes>
+                            <Route path="/sales/invoices" element={<InvoiceManagementPage />} />
                             <Route path="/sales/revenue-analysis" element={<RevenueAnalysisPage />} />
                             <Route path="/" element={<Main />} />
                             <Route path="/login" element={<Login />} />

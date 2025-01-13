@@ -86,23 +86,24 @@ def apply_discount(
 
 
 
-# ✅ **2. View Invoices in a Given Date Range (JSON)**
+from fastapi.responses import JSONResponse
+
 @router.get("/invoices", response_model=List[dict])
 def get_invoices_by_date_range(
-    start_date: date = Query(..., description="Start date for invoice retrieval"),
-    end_date: date = Query(..., description="End date for invoice retrieval"),
+    start_date: date = Query(...),
+    end_date: date = Query(...),
     db: Session = Depends(get_db),
     current_user: AppUser = Depends(get_current_user)
 ):
     """
     Retrieve all invoices within a given date range.
     """
-    if current_user.role_id != 3:
-        raise HTTPException(status_code=403, detail="Only Sales Managers can access this data.")
+    if current_user.role_id != 3:  # Only accessible to sales managers
+        raise HTTPException(status_code=403, detail="Unauthorized access")
 
     invoices = db.query(Order).filter(Order.created_at.between(start_date, end_date)).all()
     if not invoices:
-        raise HTTPException(status_code=404, detail="No invoices found in the given date range.")
+        return JSONResponse(content={"message": "No invoices found in the given range"}, status_code=404)
 
     return [
         {
@@ -117,14 +118,20 @@ def get_invoices_by_date_range(
                     "watch_id": item.watch_id,
                     "watch_model": db.query(Watch).filter(Watch.watch_id == item.watch_id).first().model,
                     "quantity": item.quantity,
-                    "price": float(item.price)
-                } for item in order.items
-            ]
-        } for order in invoices
+                    "price": float(item.price),
+                }
+                for item in order.items
+            ],
+        }
+        for order in invoices
     ]
 
 
 # ✅ **3. Export Invoices as PDF**
+from io import BytesIO
+from fastapi.responses import StreamingResponse
+from reportlab.pdfgen import canvas
+
 @router.get("/invoices/pdf")
 def export_invoices_to_pdf(
     start_date: date = Query(...),
@@ -133,40 +140,79 @@ def export_invoices_to_pdf(
     current_user: AppUser = Depends(get_current_user)
 ):
     """
-    Generate and download a PDF containing all invoices with Watch Model details.
+    Generate and download a PDF containing all invoices within the date range.
     """
     if current_user.role_id != 3:
-        raise HTTPException(status_code=403, detail="Only Sales Managers can export invoices.")
+        raise HTTPException(status_code=403, detail="Unauthorized access")
 
     invoices = db.query(Order).filter(Order.created_at.between(start_date, end_date)).all()
     if not invoices:
-        raise HTTPException(status_code=404, detail="No invoices found in the given date range.")
+        raise HTTPException(status_code=404, detail="No invoices found in the given date range")
 
-    buffer = io.BytesIO()
+    buffer = BytesIO()
     pdf = canvas.Canvas(buffer)
     pdf.setFont("Helvetica", 12)
-    pdf.drawString(50, 800, f"Invoice Report: {start_date} to {end_date}")
-    y_position = 780
+    y_position = 800
+    pdf.drawString(50, y_position, f"Invoice Report: {start_date} to {end_date}")
+    y_position -= 20
 
     for order in invoices:
         pdf.drawString(50, y_position, f"Order ID: {order.order_id}, Total: ${order.total_price:.2f}")
         y_position -= 20
-
         for item in order.items:
-            watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
-            pdf.drawString(
-                70, y_position,
-                f"- Watch Model: {watch.model}, Quantity: {item.quantity}, Price: ${item.price:.2f}"
-            )
+            pdf.drawString(70, y_position, f"- Item: {item.watch_id}, Quantity: {item.quantity}, Price: ${item.price:.2f}")
             y_position -= 20
+        y_position -= 10  # Space between orders
 
     pdf.save()
     buffer.seek(0)
-
     return StreamingResponse(buffer, media_type="application/pdf", headers={
         "Content-Disposition": f"attachment; filename=invoices_{start_date}_to_{end_date}.pdf"
     })
 
+@router.get("/invoices/{order_id}/pdf")
+def download_invoice_pdf(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Generate and download the PDF for a specific invoice.
+    """
+    if current_user.role_id != 3:
+        raise HTTPException(status_code=403, detail="Only Sales Managers can access this data.")
+
+    order = db.query(Order).filter(Order.order_id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Invoice not found.")
+
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer)
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(50, 800, f"Invoice for Order ID: {order.order_id}")
+    pdf.drawString(50, 780, f"Customer ID: {order.user_id}")
+    pdf.drawString(50, 760, f"Address: {order.order_address}")
+    pdf.drawString(50, 740, f"Total Price: ${float(order.total_price):.2f}")
+    pdf.drawString(50, 720, f"Order Status: {order.status}")
+    y_position = 700
+
+    for item in order.items:
+        watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
+        pdf.drawString(
+            70,
+            y_position,
+            f"- Watch Model: {watch.model}, Quantity: {item.quantity}, Price: ${float(item.price):.2f}"
+        )
+        y_position -= 20
+
+    pdf.save()
+    buffer.seek(0)
+
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=invoice_{order_id}.pdf"}
+    )
 
 # ✅ **4. Revenue, Profit, and Loss Summary**
 from sqlalchemy import select

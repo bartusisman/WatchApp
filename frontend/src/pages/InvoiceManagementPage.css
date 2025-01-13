@@ -1,0 +1,28 @@
+.invoice-page {
+    margin: 20px;
+  }
+  
+  .date-range {
+    margin-bottom: 20px;
+  }
+  
+  .date-range label {
+    margin-right: 10px;
+  }
+  
+  .invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .invoice-table th,
+  .invoice-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .invoice-table th {
+    background-color: #f4f4f4;
+    text-align: left;
+  }
+  

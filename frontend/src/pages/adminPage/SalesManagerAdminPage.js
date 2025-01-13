@@ -31,15 +31,15 @@ function SalesManagerAdminPage() {
                         </button>
                     </div>
                     <div className="category">
-                        <img src="/images/sales_admin/invoice.png" alt="Invoice Management" />
-                        <h2>Invoice Management</h2>
-                        <button
-                            className="admin-button"
-                            onClick={() => navigate("/sales/invoices")}
-                        >
-                            View & Manage Invoices
-                        </button>
-                    </div>
+            <img src="/images/sales_admin/invoice.png" alt="Invoice Management" />
+            <h2>Invoice Management</h2>
+            <button
+              className="admin-button"
+              onClick={() => navigate("/sales/invoices")}
+            >
+              View & Manage Invoices
+            </button>
+          </div>
                     <div className="category">
   <img src="/images/sales_admin/profit.png" alt="Revenue Analysis" />
   <h2>Revenue & Profit Analysis</h2>
