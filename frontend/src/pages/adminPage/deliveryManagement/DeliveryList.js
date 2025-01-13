@@ -18,9 +18,10 @@ const DeliveryList = () => {
             
             let allOrders = [];
             
-            // Try all IDs from 1 to 200
-            for (let id = 1; id <= 200; id++) {
+            // Check IDs from 1 to 150
+            for (let id = 1; id <= 150; id++) {
                 try {
+                    console.log(`Fetching order ${id}...`);
                     const response = await fetch(`http://localhost:8000/orders/${id}`, {
                         headers: {
                             'Authorization': `Bearer ${token}`,
@@ -43,22 +44,22 @@ const DeliveryList = () => {
                             invoice_pdf: orderData.invoice_pdf
                         };
                         console.log(`Found order ${id}:`, formattedOrder);
-                        allOrders.push(formattedOrder);
+                        
+                        // Only add orders that match the status filter or if no filter is applied
+                        if (!statusFilter || orderData.status === statusFilter) {
+                            allOrders.push(formattedOrder);
+                        }
                     }
                 } catch (error) {
-                    // Silently continue if order doesn't exist
+                    console.log(`No order found for ID ${id}`);
                     continue;
                 }
             }
 
             console.log(`Total orders found: ${allOrders.length}`);
+            console.log('Current status filter:', statusFilter);
             
-            // Filter orders based on statusFilter if it's set
-            const filteredOrders = statusFilter 
-                ? allOrders.filter(order => order.status === statusFilter)
-                : allOrders;
-
-            setOrders(filteredOrders);
+            setOrders(allOrders);
             setError(null);
         } catch (err) {
             setError('Failed to load orders. Please try again later.');
@@ -80,8 +81,16 @@ const DeliveryList = () => {
 
     const handleStatusUpdate = async (orderId, newStatus) => {
         try {
+            console.log(`Updating order ${orderId} to status: ${newStatus}`);
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:8000/orders/deliveries/${orderId}/status`, {
+            
+            // Validate status before making the request
+            const validStatuses = ["processing", "in-transit", "delivered"];
+            if (!validStatuses.includes(newStatus)) {
+                throw new Error(`Invalid status: ${newStatus}. Valid statuses are: ${validStatuses.join(', ')}`);
+            }
+
+            const response = await fetch(`http://localhost:8000/api/orders/deliveries/${orderId}/status`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -90,55 +99,72 @@ const DeliveryList = () => {
                 body: JSON.stringify({ status: newStatus })
             });
 
+            const data = await response.json();
+
             if (!response.ok) {
-                throw new Error('Failed to update order status');
+                throw new Error(data.detail || 'Failed to update order status');
             }
 
-            // Refresh orders after status update
-            fetchOrders();
+            console.log('Status update response:', data);
+
+            // Update the local state immediately for better UX
+            setOrders(prevOrders => 
+                prevOrders.map(order => 
+                    order.order_id === orderId 
+                        ? { ...order, status: newStatus }
+                        : order
+                )
+            );
+
+            // Refresh orders to ensure sync with backend
+            await fetchOrders();
         } catch (err) {
-            setError('Failed to update order status. Please try again.');
             console.error('Error updating order status:', err);
+            setError(`Failed to update order status: ${err.message}`);
+            // Clear error after 5 seconds
+            setTimeout(() => setError(null), 5000);
         }
     };
 
     return (
-        <div className="delivery-page-container">
+        <div className="page-container">
             <Header />
-            <div className="delivery-content">
-                <div className="filter-section">
-                    <select 
-                        value={statusFilter} 
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="status-filter"
-                    >
-                        <option value="">All Orders</option>
-                        <option value="processing">Processing</option>
-                        <option value="in-transit">In Transit</option>
-                        <option value="delivered">Delivered</option>
-                    </select>
+            <div className="scrollable-container">
+                <div className="delivery-content">
+                    <div className="filter-section">
+                        <select 
+                            value={statusFilter} 
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="status-filter"
+                        >
+                            <option value="">All Orders</option>
+                            <option value="processing">Processing</option>
+                            <option value="in-transit">In Transit</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                    </div>
+                    {loading ? (
+                        <div className="loading-container">
+                            <div className="loading">Loading orders...</div>
+                        </div>
+                    ) : error ? (
+                        <div className="error-container">
+                            <div className="error">{error}</div>
+                        </div>
+                    ) : orders.length === 0 ? (
+                        <div className="no-orders">
+                            <p>No orders found</p>
+                        </div>
+                    ) : (
+                        <div className="orders-container">
+                            <h1>Order Management</h1>
+                            <OrdersTable 
+                                orders={orders}
+                                onStatusUpdate={handleStatusUpdate}
+                            />
+                        </div>
+                    )}
                 </div>
-                {loading ? (
-                    <div className="loading-container">
-                        <div className="loading">Loading orders...</div>
-                    </div>
-                ) : error ? (
-                    <div className="error-container">
-                        <div className="error">{error}</div>
-                    </div>
-                ) : orders.length === 0 ? (
-                    <div className="no-orders">
-                        <p>No orders found</p>
-                    </div>
-                ) : (
-                    <div className="orders-container">
-                        <h1>Order Management</h1>
-                        <OrdersTable 
-                            orders={orders}
-                            onStatusUpdate={handleStatusUpdate}
-                        />
-                    </div>
-                )}
             </div>
         </div>
     );
