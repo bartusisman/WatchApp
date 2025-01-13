@@ -454,6 +454,36 @@ def update_watch_stock(
             detail="Internal server error"
         )
 
+def create_or_restore_brand(brand_name: str, db: Session):
+    """
+    Create or restore a brand with the given name.
+    """
+    try:
+        existing_brand = db.query(Brand).filter(Brand.name == brand_name).first()
+        if existing_brand:
+            if existing_brand.is_deleted:
+                # If the brand is soft-deleted, "restore" it
+                existing_brand.is_deleted = False
+                db.commit()
+                db.refresh(existing_brand)
+                logger.info(f"Soft-deleted brand '{brand_name}' restored successfully.")
+        else:
+            # Create a new brand
+            new_brand = Brand(
+                name=brand_name,
+                country="Turkey"  # Default country, update as needed
+            )
+            db.add(new_brand)
+            db.commit()
+            logger.info(f"Brand '{brand_name}' created successfully.")
+    except Exception as e:
+        logger.error(f"Error creating or restoring brand '{brand_name}': {str(e)}")
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to create or restore brand '{brand_name}'."
+        )
+    
 @router.post("/categories", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
     category: CategoryCreate,
@@ -504,7 +534,7 @@ def create_category(
         db.refresh(new_category)
 
         logger.info(f"Category '{category.name}' created successfully by User ID ")
-
+        create_or_restore_brand(category.name, db)
         return {
             "category_id": new_category.category_id,
             "name": new_category.name,
