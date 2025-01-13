@@ -23,6 +23,7 @@ import DeliveryDetails from "./pages/adminPage/deliveryManagement/DeliveryDetail
 import RefundApprovalPage from "./pages/RefundApprovalPage";
 import RevenueAnalysisPage from "./pages/RevenueAnalysisPage";
 import InvoiceManagementPage from "./pages/InvoiceManagementPage";
+import CategoryManagementPage from './pages/adminPage/categoryManagement/CategoryManagementPage';
 
 
 function App() {
@@ -52,6 +53,7 @@ function App() {
                             <Route path="/admin/deliveries" element={<DeliveryList />} />
                             <Route path="/admin/deliveries/:id" element={<DeliveryDetails />} />
                             <Route path="/sales/refunds" element={<RefundApprovalPage />} />
+                            <Route path="/category-management" element={<CategoryManagementPage />} />
   
                         </Routes>
                     </Router>
