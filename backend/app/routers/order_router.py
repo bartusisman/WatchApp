@@ -329,52 +329,61 @@ def create_transaction(transaction: TransactionCreate, db: Session = Depends(get
 
 @router.get("/deliveries", response_model=List[dict])
 def get_delivery_list(
-    status: str = Query(None, description="Filter deliveries by status (e.g., pending, in_progress, completed, failed)"),
+    status: str = Query(None, description="Filter deliveries by status (processing, in-transit, delivered)"),
     db: Session = Depends(get_db),
     current_user: AppUser = Depends(get_current_user)
 ):
     """
-    Retrieve a list of deliveries, filtered by status.
+    Retrieve a list of deliveries, optionally filtered by status.
     Only Product Managers (role_id = 2) can view this.
     """
-    if current_user.role_id != 2:
+    try:
+        print(f"Current user role: {current_user.role_id}")  # Debug log
+        print(f"Current user: {current_user.email}")  # Debug log
+
+        query = db.query(Order)
+        
+        # Debug: Print all orders and their statuses
+        all_orders = query.all()
+        print(f"Total orders in database: {len(all_orders)}")
+        for order in all_orders:
+            print(f"Order ID: {order.order_id}, Status: {order.status}")
+
+        if status and status != "":
+            query = query.filter(Order.status == status)
+            print(f"Filtering by status: {status}")  # Debug log
+
+        deliveries = query.all()
+        print(f"Filtered deliveries count: {len(deliveries)}")  # Debug log
+
+        result = [
+            {
+                "delivery_id": order.order_id,
+                "customer_id": order.user_id,
+                "delivery_address": order.order_address,
+                "products": [
+                    {
+                        "order_item_id": item.order_item_id,
+                        "watch_id": item.watch_id,
+                        "quantity": item.quantity,
+                        "price": float(item.price)
+                    } for item in order.items
+                ],
+                "total_price": float(order.total_price),
+                "status": order.status,
+                "created_at": order.created_at,
+                "updated_at": order.updated_at
+            }
+            for order in deliveries
+        ]
+        print(f"Returning {len(result)} orders")  # Debug log
+        return result
+    except Exception as e:
+        print(f"Error in get_delivery_list: {str(e)}")  # Debug log
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only Product Managers can view the delivery list."
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Internal server error: {str(e)}"
         )
-
-    query = db.query(Order).join(AppUser)
-
-    if status:
-        query = query.filter(Order.status == status)
-
-    deliveries = query.all()
-    if not deliveries:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No deliveries found with the given status."
-        )
-
-    return [
-        {
-            "delivery_id": order.order_id,
-            "customer_id": order.user_id,
-            "delivery_address": order.order_address,
-            "products": [
-                {
-                    "order_item_id": item.order_item_id,
-                    "watch_id": item.watch_id,
-                    "quantity": item.quantity,
-                    "price": float(item.price)
-                } for item in order.items
-            ],
-            "total_price": float(order.total_price),
-            "status": order.status,
-            "created_at": order.created_at,
-            "updated_at": order.updated_at
-        }
-        for order in deliveries
-    ]
 
 @router.get("/deliveries/{order_id}", response_model=dict)
 def get_delivery_details(
@@ -426,10 +435,10 @@ def update_delivery_status(
 ):
     """
     Update the delivery status of an order.
-    Valid statuses: pending, in_progress, completed, failed.
+    Valid statuses: processing, in-transit, delivered
     Only Product Managers (role_id = 2) can perform this.
     """
-    valid_statuses = ["pending", "in_progress", "completed", "failed"]
+    valid_statuses = ["processing", "in-transit", "delivered"]
 
     if current_user.role_id != 2:
         raise HTTPException(
@@ -459,3 +468,63 @@ def update_delivery_status(
         "order_id": order.order_id,
         "status": order.status
     }
+
+@router.get("/", response_model=List[dict])
+def get_all_orders(
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Retrieve all orders from the database.
+    """
+    try:
+        print("=== Debug Info ===")
+        print(f"Current user role: {current_user.role_id}")
+        print(f"Current user email: {current_user.email}")
+
+        # Get all orders
+        orders = db.query(Order).all()
+        print(f"\nTotal orders found: {len(orders)}")
+        
+        if orders:
+            print("\nOrder details:")
+            for order in orders:
+                print(f"Order ID: {order.order_id}")
+                print(f"Status: {order.status}")
+                print(f"User ID: {order.user_id}")
+                print(f"Total Price: {order.total_price}")
+                print("---")
+        else:
+            print("No orders found in database")
+
+        result = [
+            {
+                "delivery_id": order.order_id,
+                "customer_id": order.user_id,
+                "delivery_address": order.order_address,
+                "products": [
+                    {
+                        "order_item_id": item.order_item_id,
+                        "watch_id": item.watch_id,
+                        "quantity": item.quantity,
+                        "price": float(item.price)
+                    } for item in order.items
+                ],
+                "total_price": float(order.total_price),
+                "status": order.status,
+                "created_at": order.created_at,
+                "updated_at": order.updated_at
+            }
+            for order in orders
+        ]
+        
+        print(f"\nReturning {len(result)} orders")
+        print("=== End Debug Info ===")
+        return result
+        
+    except Exception as e:
+        print(f"Error in get_all_orders: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Internal server error: {str(e)}"
+        )

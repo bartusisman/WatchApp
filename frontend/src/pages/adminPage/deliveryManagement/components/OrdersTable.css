@@ -1,139 +1,115 @@
-.orders-table-wrapper {
-    width: 100%;
-    margin: 20px 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.orders-table-container {
-    width: 100%;
-    overflow-x: auto;
-    padding: 1px;
-}
-
 .orders-table {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    min-width: 800px;
+    border-collapse: collapse;
+    font-size: 14px;
 }
 
 .orders-table th,
 .orders-table td {
-    padding: 16px;
+    padding: 12px;
     text-align: left;
     border-bottom: 1px solid #eee;
-    white-space: nowrap;
 }
 
 .orders-table th {
     background-color: #f8f9fa;
     font-weight: 600;
     color: #333;
-    position: sticky;
-    top: 0;
-    z-index: 1;
 }
 
 .orders-table tr:hover {
     background-color: #f8f9fa;
 }
 
-.customer-info {
+.item-details {
     display: flex;
     flex-direction: column;
+    gap: 4px;
+    padding: 4px 0;
 }
 
-.customer-id {
+.item-details span {
     color: #666;
-    font-size: 0.9em;
-}
-
-.price-column {
-    font-weight: 600;
-    color: #28a745;
-}
-
-.date-column {
-    color: #666;
-    font-size: 0.9em;
 }
 
 .status-badge {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.85em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
     font-weight: 500;
     text-transform: capitalize;
 }
 
 .status-badge.processing {
-    background-color: #e3f2fd;
-    color: #1976d2;
+    background-color: #fff3cd;
+    color: #856404;
 }
 
 .status-badge.canceled {
-    background-color: #ffebee;
-    color: #c62828;
+    background-color: #f8d7da;
+    color: #721c24;
 }
 
-.actions-column {
-    min-width: 200px;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 8px;
-    flex-wrap: nowrap;
-}
-
-.invoice-btn,
-.cancel-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+.cancel-button {
+    padding: 6px 12px;
     border: none;
-    border-radius: 6px;
-    font-size: 0.9em;
-    font-weight: 500;
+    border-radius: 4px;
+    background-color: #dc3545;
+    color: white;
     cursor: pointer;
-    transition: all 0.2s ease;
+    font-size: 12px;
+    transition: background-color 0.2s;
 }
 
-.invoice-btn {
-    background-color: #4caf50;
-    color: white;
+.cancel-button:hover {
+    background-color: #c82333;
 }
 
-.invoice-btn:hover {
-    background-color: #43a047;
-}
-
-.cancel-btn {
-    background-color: #f44336;
-    color: white;
-}
-
-.cancel-btn:hover {
-    background-color: #e53935;
-}
-
-.fas {
-    font-size: 0.9em;
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
+    .orders-table {
+        font-size: 13px;
+    }
+    
     .orders-table th,
     .orders-table td {
-        padding: 12px;
+        padding: 10px;
     }
 }
 
 @media (max-width: 768px) {
-    .orders-table-container {
-        border-radius: 0;
+    .table-container {
+        margin: 0 -15px;
     }
+}
+
+.status-select {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    background-color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.status-select:hover {
+    border-color: #007bff;
+}
+
+.status-select.processing {
+    background-color: #fff3cd;
+    color: #856404;
+    border-color: #ffeeba;
+}
+
+.status-select.in-transit {
+    background-color: #cce5ff;
+    color: #004085;
+    border-color: #b8daff;
+}
+
+.status-select.delivered {
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
 } 
