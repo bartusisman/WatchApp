@@ -46,7 +46,7 @@ function App() {
                             <Route path="/wishlist" element={<WishlistPage />} />
                             <Route path="/admin" element={<AdminPage />} />
                             <Route path="/admin/reviews" element={<ReviewManagement />} />
-                            <Route path="/admin/products" element={<ProductManagementPage />} />
+                            <Route path="/product-management" element={<ProductManagementPage />} />
                             <Route path="/admin/sales-manager" element={<SalesManagerAdminPage />} />
                             <Route path="/admin/stock" element={<ManageStock />} />
                             <Route path="/admin/deliveries" element={<DeliveryList />} />

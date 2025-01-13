@@ -22,7 +22,12 @@ const AdminPage = () => {
                                 alt="Product Management"
                                 className="admin-image"
                             />
-                            <button className="admin-button">Manage Products</button>
+                            <button 
+                                className="admin-button"
+                                onClick={() => navigate("/product-management")}
+                            >
+                                Manage Products
+                            </button>
                             <button
                                 className="admin-button"
                                 onClick={() => navigate("/category-management")}
@@ -61,12 +66,6 @@ const AdminPage = () => {
                                     onClick={() => navigate("/admin/deliveries")}
                                 >
                                     View Delivery List
-                                </button>
-                                <button 
-                                    className="admin-button"
-                                    onClick={() => navigate("/admin/delivered")}
-                                >
-                                    Delivered Products
                                 </button>
                             </div>
 
