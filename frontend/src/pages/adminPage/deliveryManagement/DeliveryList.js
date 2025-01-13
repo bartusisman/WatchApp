@@ -90,10 +90,9 @@ const DeliveryList = () => {
                 throw new Error(`Invalid status: ${newStatus}. Valid statuses are: ${validStatuses.join(', ')}`);
             }
 
-            const response = await fetch(`http://localhost:8000/api/orders/deliveries/${orderId}/status`, {
+            const response = await fetch(`http://localhost:8000/orders/deliveries/${orderId}/status`, {
                 method: 'PUT',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ status: newStatus })

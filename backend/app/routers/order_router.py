@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
 from app.models.order import Order, OrderItem
 from app.models.basket import Basket, BasketItem
@@ -430,22 +430,14 @@ def get_delivery_details(
 @router.put("/deliveries/{order_id}/status")
 def update_delivery_status(
     order_id: int,
-    status: str,
-    db: Session = Depends(get_db),
-    current_user: AppUser = Depends(get_current_user)
+    status: str = Body(..., embed=True),
+    db: Session = Depends(get_db)
 ):
     """
     Update the delivery status of an order.
     Valid statuses: processing, in-transit, delivered
-    Only Product Managers (role_id = 2) can perform this.
     """
     valid_statuses = ["processing", "in-transit", "delivered"]
-
-    if current_user.role_id != 2:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only Product Managers can update delivery status."
-        )
 
     if status not in valid_statuses:
         raise HTTPException(
