@@ -1,4 +1,5 @@
 import logging
+from app.schemas.refundrequest import RefundRequestResponse
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
@@ -230,3 +231,17 @@ def update_price(
         "old_price": old_price,
         "new_price": new_price
     }
+
+@router.get("/refunds/pending", response_model=List[RefundRequestResponse])
+def get_all_pending_refund_requests(
+    db: Session = Depends(get_db),
+    current_user: AppUser = Depends(get_current_user)
+):
+    """
+    Get all pending refund requests (for sales managers).
+    """
+    if current_user.role_id != 3:  # role_id = 3 for sales managers
+        raise HTTPException(status_code=403, detail="Unauthorized: Only sales managers can access this endpoint")
+
+    refunds = db.query(RefundRequest).filter(RefundRequest.status == "pending").all()
+    return refunds

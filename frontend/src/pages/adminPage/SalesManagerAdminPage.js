@@ -50,6 +50,16 @@ function SalesManagerAdminPage() {
                             View Revenue/Profit Chart
                         </button>
                     </div>
+                    <div className="category">
+  <img src="/images/sales_admin/refund.png" alt="Refund Management" />
+  <h2>Refund Management</h2>
+  <button
+    className="admin-button"
+    onClick={() => navigate("/sales/refunds")}
+  >
+    Manage Refunds
+  </button>
+</div>
                 </div>
             </div>
         </>
