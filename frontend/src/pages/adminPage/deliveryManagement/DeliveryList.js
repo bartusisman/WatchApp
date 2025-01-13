@@ -19,7 +19,7 @@ const DeliveryList = () => {
             let allOrders = [];
             
             // Check IDs from 1 to 150
-            for (let id = 1; id <= 150; id++) {
+            for (let id = 120; id <= 160; id++) {
                 try {
                     console.log(`Fetching order ${id}...`);
                     const response = await fetch(`http://localhost:8000/orders/${id}`, {
@@ -82,7 +82,6 @@ const DeliveryList = () => {
     const handleStatusUpdate = async (orderId, newStatus) => {
         try {
             console.log(`Updating order ${orderId} to status: ${newStatus}`);
-            const token = localStorage.getItem('token');
             
             // Validate status before making the request
             const validStatuses = ["processing", "in-transit", "delivered"];

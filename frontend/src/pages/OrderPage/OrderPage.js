@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Header from "../../components/common/Header/Header";
 import "./OrderPage.css";
 import LoadingSpinner from '../../components/common/LoadingSpinner/LoadingSpinner';
@@ -11,7 +11,7 @@ const OrderPage = () => {
     const [error, setError] = useState(null);
     const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
 
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         const userId = localStorage.getItem("user_id");
         if (!userId) {
             setError("User is not logged in.");
@@ -54,7 +54,7 @@ const OrderPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     const fetchRefundStatus = async (orderId) => {
         const token = localStorage.getItem("token");
@@ -84,7 +84,7 @@ const OrderPage = () => {
 
     useEffect(() => {
         fetchOrders();
-    }, []);
+    }, [fetchOrders]);
 
     const handleToggleInvoice = (orderId) => {
         setSelectedInvoiceId(selectedInvoiceId === orderId ? null : orderId);
