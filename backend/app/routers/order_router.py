@@ -17,6 +17,7 @@ from reportlab.pdfgen import canvas
 import io
 import base64
 from fastapi import Query
+from fastapi.responses import StreamingResponse
 
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -468,6 +469,46 @@ def update_delivery_status(
         "order_id": order.order_id,
         "status": order.status
     }
+
+@router.get("/{order_id}/invoice/pdf")
+def download_invoice_pdf(
+    order_id: int,
+    db: Session = Depends(get_db)
+):
+    """
+    Generate and download the PDF for a specific invoice.
+    """
+    order = db.query(Order).filter(Order.order_id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Invoice not found.")
+
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer)
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(50, 800, f"Invoice for Order ID: {order.order_id}")
+    pdf.drawString(50, 780, f"Customer ID: {order.user_id}")
+    pdf.drawString(50, 760, f"Address: {order.order_address}")
+    pdf.drawString(50, 740, f"Total Price: ${float(order.total_price):.2f}")
+    pdf.drawString(50, 720, f"Order Status: {order.status}")
+    y_position = 700
+
+    for item in order.items:
+        watch = db.query(Watch).filter(Watch.watch_id == item.watch_id).first()
+        pdf.drawString(
+            70,
+            y_position,
+            f"- Watch Model: {watch.model}, Quantity: {item.quantity}, Price: ${float(item.price):.2f}"
+        )
+        y_position -= 20
+
+    pdf.save()
+    buffer.seek(0)
+
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=invoice_{order_id}.pdf"}
+    )
 
 @router.get("/", response_model=List[dict])
 def get_all_orders(

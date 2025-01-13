@@ -2,6 +2,37 @@ import React from 'react';
 import './OrdersTable.css';
 
 const OrdersTable = ({ orders, onStatusUpdate }) => {
+    const handleDownloadInvoice = async (orderId) => {
+        try {
+            const response = await fetch(`http://localhost:8000/orders/${orderId}/invoice/pdf`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/pdf'
+                }
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Response status:', response.status);
+                console.error('Response text:', errorText);
+                throw new Error(`Failed to download invoice: ${response.status} ${response.statusText}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `invoice_${orderId}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Error downloading invoice:', error);
+            alert(error.message || 'Failed to download invoice. Please try again.');
+        }
+    };
+
     return (
         <div className="table-container">
             <table className="orders-table">
@@ -15,6 +46,7 @@ const OrdersTable = ({ orders, onStatusUpdate }) => {
                         <th>Status</th>
                         <th>Created At</th>
                         <th>Updated At</th>
+                        <th>Invoice</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,6 +78,14 @@ const OrdersTable = ({ orders, onStatusUpdate }) => {
                             </td>
                             <td>{new Date(order.created_at).toLocaleString()}</td>
                             <td>{new Date(order.updated_at).toLocaleString()}</td>
+                            <td>
+                                <button 
+                                    onClick={() => handleDownloadInvoice(order.order_id)}
+                                    className="download-invoice-btn"
+                                >
+                                    Download Invoice
+                                </button>
+                            </td>
                         </tr>
                     ))}
                 </tbody>

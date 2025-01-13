@@ -179,9 +179,6 @@ def download_invoice_pdf(
     """
     Generate and download the PDF for a specific invoice.
     """
-    if current_user.role_id != 3:
-        raise HTTPException(status_code=403, detail="Only Sales Managers can access this data.")
-
     order = db.query(Order).filter(Order.order_id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Invoice not found.")
